@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: study-room-reservation
+  datasource:
+    # Values come from environment variables. Never commit real credentials.
+    url: ${SRR_DB_URL:jdbc:postgresql://localhost:5432/srr}
+    username: ${SRR_DB_USERNAME}
+    password: ${SRR_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${SRR_DDL_AUTO:validate}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
