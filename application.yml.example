@@ -1,0 +1,9 @@
+# Example environment for running the application locally.
+# Set these as environment variables (do NOT commit a real .env file):
+#
+#   SRR_DB_URL=jdbc:postgresql://localhost:5432/srr
+#   SRR_DB_USERNAME=srr_user
+#   SRR_DB_PASSWORD=<choose a local password>
+#   SRR_DDL_AUTO=update        # optional, default: validate
+#
+# Tests do not need these: they use the "test" profile with an in-memory H2 database.
