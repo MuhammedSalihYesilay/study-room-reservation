@@ -12,6 +12,9 @@ public class Reservation {
     private final LocalDateTime end;
 
     public Reservation(LocalDateTime start, LocalDateTime end) {
+        if (!start.isBefore(end)) {
+            throw new IllegalArgumentException("Reservation start must be before its end");
+        }
         this.start = start;
         this.end = end;
     }
