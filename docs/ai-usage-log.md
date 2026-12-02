@@ -1,7 +1,7 @@
 # AI Usage Log
 
 Every use of generative AI is recorded here. The team member who requested the work verified the result and is responsible for it.
-Until 2 December 2026, AI was not used to write business rules or their TDD tests. From then on, the "AI assistance" section in CLAUDE.md applies.
+Until 2 December 2026, AI was not used to write business rules or their TDD tests. From then on, AI assistance is allowed under the course guide's "Responsible use of assistance" section and is recorded in this log.
 
 | Date | Member | Tool | Purpose / what was produced | Files | Jira ID | PR | Verification / corrections |
 |---|---|---|---|---|---|---|---|
@@ -13,3 +13,4 @@ Until 2 December 2026, AI was not used to write business rules or their TDD test
 | 2026-12-01 | Muhammed | Claude Code | Backlog draft with acceptance criteria | `docs/backlog-draft.md` | SRR-1 | #6 | Rule values checked against the interview record |
 | 2026-12-01 | Muhammed | Claude Code | README and documentation templates | `README.md`, `docs/` | SRR-1 | #7 | Reviewed by the team in the PR |
 | 2026-12-02 | Muhammed | Claude Code | Purpose: replace the AI restrictions with rules that follow the course guide's "Responsible use of assistance" section. Output adopted: new "AI assistance" section in CLAUDE.md and the updated note in this log | `CLAUDE.md`, `docs/ai-usage-log.md` | SRR-1 | #8 | Reviewed by Muhammed before commit; table kept unchanged and the old note reworded instead of deleted (requested by Muhammed) |
+| 2026-12-02 | Muhammed | Claude Code | Purpose: stop tracking CLAUDE.md so each member keeps their own copy locally. Output adopted: CLAUDE.md removed from the index (kept on disk), CLAUDE.md and CLAUDE.local.md added to .gitignore, note in line 4 of this log reworded | `.gitignore`, `CLAUDE.md`, `docs/ai-usage-log.md` | SRR-1 | #10 | Reviewed by Muhammed before commit; file confirmed still on disk |

@@ -24,3 +24,7 @@ buildNumber.properties
 # Local environment (never commit)
 .env
 
+# Personal AI tool configuration (kept locally by each member)
+CLAUDE.md
+CLAUDE.local.md
+
