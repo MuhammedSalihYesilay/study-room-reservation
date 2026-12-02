@@ -1,7 +1,7 @@
 # AI Usage Log
 
 Every use of generative AI is recorded here. The team member who requested the work verified the result and is responsible for it.
-AI was **not** used to write business rules or their TDD tests.
+Until 2 December 2026, AI was not used to write business rules or their TDD tests. From then on, the "AI assistance" section in CLAUDE.md applies.
 
 | Date | Member | Tool | Purpose / what was produced | Files | Jira ID | PR | Verification / corrections |
 |---|---|---|---|---|---|---|---|
@@ -12,3 +12,4 @@ AI was **not** used to write business rules or their TDD tests.
 | 2026-12-01 | Muhammed | Claude Code | Risk register v1 (risks copied from the planning record, R6 added) | `docs/risk-register.md` | SRR-5 | #5 | Checked against the planning record |
 | 2026-12-01 | Muhammed | Claude Code | Backlog draft with acceptance criteria | `docs/backlog-draft.md` | SRR-1 | #6 | Rule values checked against the interview record |
 | 2026-12-01 | Muhammed | Claude Code | README and documentation templates | `README.md`, `docs/` | SRR-1 | #7 | Reviewed by the team in the PR |
+| 2026-12-02 | Muhammed | Claude Code | Purpose: replace the AI restrictions with rules that follow the course guide's "Responsible use of assistance" section. Output adopted: new "AI assistance" section in CLAUDE.md and the updated note in this log | `CLAUDE.md`, `docs/ai-usage-log.md` | SRR-1 | #8 | Reviewed by Muhammed before commit; table kept unchanged and the old note reworded instead of deleted (requested by Muhammed) |
