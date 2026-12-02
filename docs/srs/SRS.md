@@ -20,7 +20,7 @@ The structure follows the requirements document chapter of the course textbook (
 
 ## 2. Scope
 
-*To be written.* Product goal (see `README.md`), system boundary, MVP and deferred / out-of-scope features (see `docs/scope.md` from SRR-4 and section 6 of `docs/meetings/2026-11-25-client-interview.md`).
+*To be written.* Product goal (see `README.md`), system boundary, MVP and deferred / out-of-scope features (scope document to be added by SRR-4; until then see section 6 of `docs/meetings/2026-11-25-client-interview.md`).
 
 ## 3. Stakeholders
 
