@@ -5,6 +5,7 @@
 | Item | Details |
 |---|---|
 | **Date** | 3 December 2026 |
+| **Format** | Face-to-face meeting |
 | **Simulated client (role-player)** | Mehmet Balcı (Group 20 student, in the library / laboratory administrator role) |
 | **Team participant** | Batuhan Tunç (Product Owner) |
 | **Team** | Group 21 |

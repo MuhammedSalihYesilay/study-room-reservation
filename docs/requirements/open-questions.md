@@ -12,3 +12,8 @@ Questions raised during elicitation. When the client cannot answer, the question
 | Q6 | What is the minimum reservation duration? | 2026-12-03 (client feedback) | Batuhan | Resolved | 1 hour; exactly 1 hour is allowed | Client feedback 2026-12-03 (simulated client statement) |
 | Q7 | How far in advance can a reservation be made? | 2026-12-03 (client feedback) | Batuhan | Resolved | Up to 1 week (7 days) ahead | Client feedback 2026-12-03 (simulated client statement) |
 | A1 | Can a reservation start in the past? | 2026-12-03 (client feedback) | Batuhan | Resolved | No: a reservation cannot start in the past. | Client feedback 2026-12-03 (simulated client statement) |
+| Q8 | On which days can resources be reserved? | 2026-12-03 (table v1 review) | Batuhan | Resolved | Every day, including weekends and public holidays | Client review 2026-12-03 (simulated client statement, by message) |
+| Q9 | Can a reservation start or end at any minute? | 2026-12-03 (table v1 review) | Batuhan | Resolved | No: only on full or half hours (e.g. 11:00, 11:30) | Client review 2026-12-03 (simulated client statement, by message) |
+| Q10 | Is a reservation exactly 7 days ahead allowed? | 2026-12-03 (table v1 review) | Batuhan | Resolved | Yes | Client review 2026-12-03 (simulated client statement, by message) |
+| Q11 | May the administrator create reservations, and under which rules? | 2026-12-03 (table v1 review) | Batuhan | Resolved | Yes, under the same rules as other users | Client review 2026-12-03 (simulated client statement, by message) |
+| Q12 | Who manages the list of rooms and laboratories? | 2026-12-03 (table v1 review) | Batuhan | Resolved | A fixed list is enough for the MVP | Client review 2026-12-03 (simulated client statement, by message) |
