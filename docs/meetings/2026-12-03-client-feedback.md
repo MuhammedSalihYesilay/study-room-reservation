@@ -43,6 +43,8 @@
 |---|---|
 | Minimum reservation duration | 1 hour |
 | How far in advance a reservation can be made | Up to 1 week |
+| Can a reservation start in the past? | No |
+| May academic staff also reserve study rooms? | Yes; academic staff reserve study rooms and laboratories, students reserve study rooms only |
 | Response time | A reservation request is answered within 2 seconds while 50 users send requests at the same time |
 | Availability | The system is available between 08:00 and 23:00 |
 | Usability | A first-time student can make a reservation without help within 2 minutes |
@@ -61,7 +63,3 @@
 | 3 | New values (1-hour minimum, 1-week advance window, NFR thresholds) added as candidates | Batuhan Tunç | Requirements table v1 |
 | 4 | Requirements table v1 sent to the client for review; the client agreed to review it | Batuhan Tunç | `docs/requirements/reviews/` |
 | 5 | Weekly Tuesday feedback slot recorded | Batuhan Tunç | `docs/stakeholders.md` (SRR-4) |
-
-## 7. Items not discussed
-
-- Whether academic staff may also reserve study rooms (Q5) and whether a reservation may start in the past (A1). Both were decided afterwards by the Product Owner and will be confirmed by the client in the table v1 review.
