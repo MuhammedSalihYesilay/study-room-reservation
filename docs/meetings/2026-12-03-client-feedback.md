@@ -64,5 +64,4 @@
 
 ## 7. Items not discussed
 
-- Whether academic staff may also reserve study rooms (recorded as open question Q5).
-- Whether a reservation may start in the past (recorded as assumption A1).
+- Whether academic staff may also reserve study rooms (Q5) and whether a reservation may start in the past (A1). Both were decided afterwards by the Product Owner and will be confirmed by the client in the table v1 review.
