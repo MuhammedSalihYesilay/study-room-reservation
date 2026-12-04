@@ -8,6 +8,8 @@ A REST API that lets students and academic staff see available study rooms and r
 
 > Library and laboratory users can see available rooms, reserve a room without conflicts and cancel their own reservations, while an administrator can view and manage all reservations.
 
+Scope, MVP and deferred features: [`docs/scope.md`](docs/scope.md).
+
 ## Team and accountabilities
 
 | Member | Accountability | Additional responsibility |
