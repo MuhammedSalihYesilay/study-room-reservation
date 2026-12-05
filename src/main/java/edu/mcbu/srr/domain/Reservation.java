@@ -14,6 +14,9 @@ import java.time.LocalDateTime;
  */
 public class Reservation {
 
+    /** SRR-8 / SR-3: maximum length of a single reservation (client interview 2026-11-25, section 3.2). */
+    static final Duration MAX_DURATION = Duration.ofHours(4);
+
     private final LocalDateTime start;
     private final LocalDateTime end;
 
@@ -34,9 +37,9 @@ public class Reservation {
 
     /** SRR-8: a reservation cannot be longer than 4 hours. */
     private static void requireMaxDuration(LocalDateTime start, LocalDateTime end) {
-        if (Duration.between(start, end).compareTo(Duration.ofHours(4)) > 0) {
+        if (Duration.between(start, end).compareTo(MAX_DURATION) > 0) {
             throw new IllegalArgumentException("Reservation from " + start + " to " + end
-                    + " is longer than the maximum of 4 hours");
+                    + " is longer than the maximum of " + MAX_DURATION.toHours() + " hours");
         }
     }
 
