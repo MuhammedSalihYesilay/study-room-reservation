@@ -10,6 +10,7 @@ Single index of the project evidence. Final assessment release tag and source re
 | Meeting records | `docs/meetings/` |
 | Client feedback | `docs/meetings/`, `docs/requirements/reviews/` |
 | Stakeholders | `docs/stakeholders.md` |
+| Scope, MVP and deferred features | `docs/scope.md` |
 | Requirements | `docs/requirements/requirements.md` |
 | Open questions / assumptions | `docs/requirements/open-questions.md` |
 | Traceability | `docs/requirements/traceability.md` |
