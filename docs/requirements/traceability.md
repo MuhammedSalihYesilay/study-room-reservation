@@ -3,6 +3,38 @@
 Owner: İbrahim Özel. Jira item: SRR-13.
 Links each requirement to its Jira item, tests and the commits / PRs that implemented it. Updated as part of the Definition of Done.
 
+Version 1 (2 December 2026, requirement IDs added 4 December 2026) covers the requirements planned for Sprint 1 (23 November – 6 December 2026).
+
+## How to read and update this table
+
+- **Requirement ID:** comes from requirements table v1 (`docs/requirements/requirements.md`, SRR-3). The statement, source and verification method of each ID are in that table.
+- **Test(s), Red, Green, PR:** filled when the TDD cycle is committed. Red tags follow `tdd/SRR-<id>-red-<n>`. A dash (—) means the work has not started.
+- **Status:** Planned (Jira To Do) → In progress → In review (PR open) → Implemented (PR merged, CI green) → Verified.
+- The PR author updates their row in the same PR, or the SRR-13 owner updates it after the merge.
+
+## Sprint 1 requirements
+
 | Requirement ID | Jira item | Test(s) | Red commit / tag | Green commit | PR | Status |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| SR-1: start before end | [SRR-9](https://muhammedsalihyesilay.atlassian.net/browse/SRR-9) | [`ReservationStartBeforeEndTest`](../../src/test/java/edu/mcbu/srr/domain/ReservationStartBeforeEndTest.java) (10:00–10:00 and 11:00–10:00 rejected) | [bfdea34](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/bfdea3466984cac27dd9560a8ea28017ac29dba0), tag [`tdd/SRR-9-red-1`](https://github.com/MuhammedSalihYesilay/study-room-reservation/tree/tdd/SRR-9-red-1) | [982743a](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/982743a7079f4356126aff5c8244fc01ff33bcff) (refactor [e2c00d8](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/e2c00d8b03679ce4bb4bdb7f5ff9acb9d4a30a0e)) | [#11](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/11) | In review |
+| SR-2: within opening hours 08:00–23:00 | [SRR-6](https://muhammedsalihyesilay.atlassian.net/browse/SRR-6) | — | — | — | — | Planned (blocked by SRR-9) |
+| SR-3: at most 4 hours | [SRR-8](https://muhammedsalihyesilay.atlassian.net/browse/SRR-8) | — | — | — | — | Planned (builds on SRR-9) |
+
+## Sprint 1 items without a requirement row
+
+These Sprint 1 items are setup or documentation work. They do not implement a requirement, so they have no row above.
+
+| Jira item | Work | PR(s) |
+|---|---|---|
+| [SRR-1](https://muhammedsalihyesilay.atlassian.net/browse/SRR-1) | Maven / Spring Boot skeleton and GitHub Actions CI | [#1](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/1), [#2](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/2), [#3](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/3), [#6](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/6), [#7](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/7), [#8](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/8), [#10](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/10) |
+| [SRR-2](https://muhammedsalihyesilay.atlassian.net/browse/SRR-2) | Branch protection on `main` | — (GitHub setting) |
+| [SRR-3](https://muhammedsalihyesilay.atlassian.net/browse/SRR-3) | Client interview record and requirements table v1 (source of the requirement IDs) | [#4](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/4), [#14](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/14) |
+| [SRR-4](https://muhammedsalihyesilay.atlassian.net/browse/SRR-4) | Stakeholders, scope, MVP and deferred features | — |
+| [SRR-5](https://muhammedsalihyesilay.atlassian.net/browse/SRR-5) | Risk register v1 | [#5](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/5) |
+| [SRR-12](https://muhammedsalihyesilay.atlassian.net/browse/SRR-12) | Use case diagram, class diagram and SRS skeleton | [#12](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/12) |
+| [SRR-13](https://muhammedsalihyesilay.atlassian.net/browse/SRR-13) | This traceability matrix | this PR |
+
+## Open points
+
+- SR-18 (start and end on a full or half hour) was added to requirements table v1 after the 3 December client review. It has no Jira item yet; a row is added when it is planned.
+- The SRR-9 row changes to Implemented when PR #11 is merged with green CI.
