@@ -1,0 +1,40 @@
+Commit: bfdea3466984cac27dd9560a8ea28017ac29dba0 (tag tdd/SRR-9-red-1)
+Branch: feature/SRR-9-reservation-start-before-end
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/46899986864
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/46899986864/job/143526609444
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps and framework stack frames removed):
+
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running edu.mcbu.srr.domain.ReservationStartBeforeEndTest
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.108 s <<< FAILURE! -- in edu.mcbu.srr.domain.ReservationStartBeforeEndTest
+[ERROR] edu.mcbu.srr.domain.ReservationStartBeforeEndTest.rejectsReservationWhenStartEqualsEnd -- Time elapsed: 0.061 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+	at edu.mcbu.srr.domain.ReservationStartBeforeEndTest.rejectsReservationWhenStartEqualsEnd(ReservationStartBeforeEndTest.java:24)
+
+[ERROR] edu.mcbu.srr.domain.ReservationStartBeforeEndTest.rejectsReservationWhenStartIsAfterEnd -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+	at edu.mcbu.srr.domain.ReservationStartBeforeEndTest.rejectsReservationWhenStartIsAfterEnd(ReservationStartBeforeEndTest.java:33)
+
+[INFO] Running edu.mcbu.srr.StudyRoomReservationApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.054 s -- in edu.mcbu.srr.StudyRoomReservationApplicationTests
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   ReservationStartBeforeEndTest.rejectsReservationWhenStartEqualsEnd:24 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ReservationStartBeforeEndTest.rejectsReservationWhenStartIsAfterEnd:33 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[INFO] 
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.061 s
+[INFO] Finished at: 2026-12-02T14:13:12Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project study-room-reservation: There are test failures.
+
+Why this is a valid Red: the code compiles (empty Reservation skeleton from commit 4cdcd88),
+and both tests fail on an assertion because the start-before-end rule is not implemented yet.
