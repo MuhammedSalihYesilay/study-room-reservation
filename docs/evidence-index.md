@@ -14,7 +14,7 @@ Single index of the project evidence. Final assessment release tag and source re
 | Requirements | `docs/requirements/requirements.md` |
 | Open questions / assumptions | `docs/requirements/open-questions.md` |
 | Traceability | `docs/requirements/traceability.md` |
-| SRS and UML | `docs/srs/SRS.md`, `docs/srs/use-case-diagram.md`, `docs/srs/class-diagram.md` |
+| SRS and UML | `docs/srs/SRS.md`, `docs/srs/use-case-diagram.md`, `docs/srs/class-diagram.md`, `docs/srs/sequence-diagrams.md`, `docs/srs/state-diagram.md` |
 | Decision records | `docs/decisions/` |
 | Risk register | `docs/risk-register.md` |
 | Change log | `docs/change-log.md` |
