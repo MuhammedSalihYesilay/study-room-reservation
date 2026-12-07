@@ -29,6 +29,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 |---|---|---|---|---|---|
 | 1 | Şekip Yaman Arslan | SRR-9 | `ReservationStartBeforeEndTest` (start = end, start > end) | `tdd/SRR-9-red-1` | Green, refactored; PR [#11](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/11) |
 | 2 | Batuhan Tunç | SRR-8 | `ReservationMaxDurationTest` (exactly 4 hours, longer than 4 hours) | `tdd/SRR-8-red-1` | Green, refactored |
+| 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -51,3 +52,12 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Green:** commit [c62a826](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/c62a82678c57052aecfb9f00257aff32f18f3cf4) — new private check `requireMaxDuration`, called from the constructor after `requireStartBeforeEnd`. All tests pass.
 - **Refactor:** commit [d9e88f8](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/d9e88f8f22cc0d50af991a8cce63e2afa4cd7908) — the limit is named `MAX_DURATION` and the error message uses it. Tests unchanged.
 - **Acceptance criterion on roles:** the rule does not depend on the user's role (the `Reservation` class has no role yet), so it applies to students and academic staff in the same way. A role-specific test is added when roles enter the domain (SRR-16, Sprint 2).
+
+### Cycle 3 — Enforce daily opening hours
+
+- **Developer:** Umut Şahin
+- **Requirement / Jira ID:** SR-2 / SRR-6
+- **Test description:** Reject early starts, late ends, and intervals spanning the overnight closure. Accept opening and closing boundaries.
+- **Red:** [0ac5782](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0ac578289a4bf627c4b4302e62b2af913e49b535), [`tdd/SRR-6-red-1`](https://github.com/MuhammedSalihYesilay/study-room-reservation/tree/tdd/SRR-6-red-1), [failure output](tdd/SRR-6-red-1.txt). Three rejection tests failed because no exception was thrown.
+- **Green:** [6a61be4](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/6a61be47e76087905a778bb06b5f3b4c794f5e74). Local `mvnw.cmd -B verify` passed with eight tests and zero failures.
+- **Refactor:** The Green implementation already follows the constructor's existing private-check pattern.
