@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReservationOpeningHoursTest {
 
@@ -36,8 +37,9 @@ class ReservationOpeningHoursTest {
 
     @Test
     void rejectsAReservationSpanningClosedHoursOvernight() {
-        assertThrows(IllegalArgumentException.class,
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
                 () -> new Reservation(at(22, 0), at(9, 0).plusDays(1)));
+        assertTrue(error.getMessage().contains("opening hours"), error::getMessage);
     }
 
     private static LocalDateTime at(int hour, int minute) {

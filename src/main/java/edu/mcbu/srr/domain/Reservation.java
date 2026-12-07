@@ -1,5 +1,6 @@
 package edu.mcbu.srr.domain;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
@@ -14,6 +15,9 @@ import java.time.LocalTime;
  */
 public class Reservation {
 
+    /** SRR-8 / SR-3: maximum length of a single reservation (client interview 2026-11-25, section 3.2). */
+    static final Duration MAX_DURATION = Duration.ofHours(4);
+
     private static final LocalTime OPENING_TIME = LocalTime.of(8, 0);
     private static final LocalTime CLOSING_TIME = LocalTime.of(23, 0);
 
@@ -23,6 +27,7 @@ public class Reservation {
     public Reservation(LocalDateTime start, LocalDateTime end) {
         requireStartBeforeEnd(start, end);
         requireWithinOpeningHours(start, end);
+        requireMaxDuration(start, end);
         this.start = start;
         this.end = end;
     }
@@ -32,6 +37,14 @@ public class Reservation {
         if (!start.isBefore(end)) {
             throw new IllegalArgumentException(
                     "Reservation start (" + start + ") must be before its end (" + end + ")");
+        }
+    }
+
+    /** SRR-8: a reservation cannot be longer than 4 hours. */
+    private static void requireMaxDuration(LocalDateTime start, LocalDateTime end) {
+        if (Duration.between(start, end).compareTo(MAX_DURATION) > 0) {
+            throw new IllegalArgumentException("Reservation from " + start + " to " + end
+                    + " is longer than the maximum of " + MAX_DURATION.toHours() + " hours");
         }
     }
 
