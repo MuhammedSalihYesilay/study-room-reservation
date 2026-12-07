@@ -14,8 +14,9 @@ import java.time.LocalDateTime;
 /**
  * Database row for a {@link Reservation} (SRR-10).
  * <p>
- * Skeleton only: the fields exist but are not filled yet, so the SRR-10 Red test
- * compiles and fails on an assertion.
+ * The domain class stays free of framework dependencies; this class maps it to the
+ * {@code reservation} table. The resource and the owner are stored by id until
+ * {@code Resource} and {@code User} exist in the domain.
  */
 @Entity
 @Table(name = "reservation")
@@ -40,7 +41,16 @@ public class ReservationEntity {
     protected ReservationEntity() {
     }
 
+    /**
+     * Creates the row for a new reservation. A new reservation is always
+     * {@link ReservationStatus#ACTIVE}.
+     */
     public ReservationEntity(Reservation reservation, Long resourceId, Long ownerId) {
+        this.resourceId = resourceId;
+        this.ownerId = ownerId;
+        this.startTime = reservation.getStart();
+        this.endTime = reservation.getEnd();
+        this.status = ReservationStatus.ACTIVE;
     }
 
     public Long getId() {
