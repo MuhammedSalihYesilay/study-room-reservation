@@ -28,7 +28,6 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | # | Developer | Jira ID | Test | Red tag | Status |
 |---|---|---|---|---|---|
 | 1 | Şekip Yaman Arslan | SRR-9 | `ReservationStartBeforeEndTest` (start = end, start > end) | `tdd/SRR-9-red-1` | Green, refactored; PR [#11](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/11) |
-
 | 2 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
