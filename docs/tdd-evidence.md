@@ -28,6 +28,8 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | # | Developer | Jira ID | Test | Red tag | Status |
 |---|---|---|---|---|---|
 | 1 | Şekip Yaman Arslan | SRR-9 | `ReservationStartBeforeEndTest` (start = end, start > end) | `tdd/SRR-9-red-1` | Green, refactored; PR [#11](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/11) |
+| 2 | Batuhan Tunç | SRR-8 | `ReservationMaxDurationTest` (exactly 4 hours, longer than 4 hours) | `tdd/SRR-8-red-1` | Green, refactored |
+| 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -39,3 +41,23 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Why the failure shows missing behavior:** the build compiled and both tests failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` The skeleton accepted any interval because the rule did not exist yet.
 - **Green:** commit [982743a](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/982743a7079f4356126aff5c8244fc01ff33bcff), passing output [CI run](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/46900604234)
 - **Refactor:** commit [e2c00d8](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/e2c00d8b03679ce4bb4bdb7f5ff9acb9d4a30a0e), passing output [CI run](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/46904994880) — the check moved into its own private method `requireStartBeforeEnd` and the error message names the rejected values. This gives SRR-6 and SRR-8 a clear place for their own check methods. Tests unchanged.
+
+### Cycle 2 — Reject a reservation longer than 4 hours
+
+- **Developer(s):** Batuhan Tunç
+- **Requirement / Jira ID:** SRR-8, SR-3 (client interview 2026-11-25, §3.2; confirmed in the client feedback of 2026-12-03)
+- **Test description:** `edu.mcbu.srr.domain.ReservationMaxDurationTest` — 10:00–14:00 (exactly 4 hours) creates a `Reservation`; 10:00–14:30 throws `IllegalArgumentException`, so no reservation is created.
+- **Red:** commit [c7dac92](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/c7dac922e7e5121e8193a953d0e0ee361002ace2), tag `tdd/SRR-8-red-1`, failure output: [CI run 47544732349](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/47544732349) and `docs/tdd/SRR-8-red-1.txt` (commit [275c81a](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/275c81ae2d470d200660c3bf44443364ab2ae17c))
+- **Why the failure shows missing behavior:** the build compiled; the 4-hour test passed and the 4.5-hour test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` The class accepted any length because the rule did not exist yet.
+- **Green:** commit [c62a826](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/c62a82678c57052aecfb9f00257aff32f18f3cf4) — new private check `requireMaxDuration`, called from the constructor after `requireStartBeforeEnd`. All tests pass.
+- **Refactor:** commit [d9e88f8](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/d9e88f8f22cc0d50af991a8cce63e2afa4cd7908) — the limit is named `MAX_DURATION` and the error message uses it. Tests unchanged.
+- **Acceptance criterion on roles:** the rule does not depend on the user's role (the `Reservation` class has no role yet), so it applies to students and academic staff in the same way. A role-specific test is added when roles enter the domain (SRR-16, Sprint 2).
+
+### Cycle 3 — Enforce daily opening hours
+
+- **Developer:** Umut Şahin
+- **Requirement / Jira ID:** SR-2 / SRR-6
+- **Test description:** Reject early starts, late ends, and intervals spanning the overnight closure. Accept opening and closing boundaries.
+- **Red:** [0ac5782](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0ac578289a4bf627c4b4302e62b2af913e49b535), [`tdd/SRR-6-red-1`](https://github.com/MuhammedSalihYesilay/study-room-reservation/tree/tdd/SRR-6-red-1), [failure output](tdd/SRR-6-red-1.txt). Three rejection tests failed because no exception was thrown.
+- **Green:** [6a61be4](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/6a61be47e76087905a778bb06b5f3b4c794f5e74). Local `mvnw.cmd -B verify` passed with eight tests and zero failures.
+- **Refactor:** The Green implementation already follows the constructor's existing private-check pattern.

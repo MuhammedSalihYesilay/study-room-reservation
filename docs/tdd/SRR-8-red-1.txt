@@ -1,0 +1,17 @@
+# SRR-8 Red failure output (local run: ./mvnw test -Dtest=ReservationMaxDurationTest, commit c7dac92, tag tdd/SRR-8-red-1)
+
+-------------------------------------------------------------------------------
+Test set: edu.mcbu.srr.domain.ReservationMaxDurationTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.201 s <<< FAILURE! -- in edu.mcbu.srr.domain.ReservationMaxDurationTest
+edu.mcbu.srr.domain.ReservationMaxDurationTest.rejectsReservationLongerThanFourHours -- Time elapsed: 0.018 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at edu.mcbu.srr.domain.ReservationMaxDurationTest.rejectsReservationLongerThanFourHours(ReservationMaxDurationTest.java:37)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
