@@ -1,6 +1,7 @@
 package edu.mcbu.srr.domain;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 /**
  * A reservation of a study room or laboratory for a time interval.
@@ -13,11 +14,15 @@ import java.time.LocalDateTime;
  */
 public class Reservation {
 
+    private static final LocalTime OPENING_TIME = LocalTime.of(8, 0);
+    private static final LocalTime CLOSING_TIME = LocalTime.of(23, 0);
+
     private final LocalDateTime start;
     private final LocalDateTime end;
 
     public Reservation(LocalDateTime start, LocalDateTime end) {
         requireStartBeforeEnd(start, end);
+        requireWithinOpeningHours(start, end);
         this.start = start;
         this.end = end;
     }
@@ -27,6 +32,15 @@ public class Reservation {
         if (!start.isBefore(end)) {
             throw new IllegalArgumentException(
                     "Reservation start (" + start + ") must be before its end (" + end + ")");
+        }
+    }
+
+    private static void requireWithinOpeningHours(LocalDateTime start, LocalDateTime end) {
+        if (!start.toLocalDate().equals(end.toLocalDate())
+                || start.toLocalTime().isBefore(OPENING_TIME)
+                || end.toLocalTime().isAfter(CLOSING_TIME)) {
+            throw new IllegalArgumentException(
+                    "Reservation must be within daily opening hours (08:00–23:00)");
         }
     }
 
