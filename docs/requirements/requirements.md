@@ -74,24 +74,91 @@ Terms: a *user* is a student or an academic staff member; a *resource* is a stud
 
 ## Form-based specifications (minimum 2)
 
-### FS-1: <operation name>
-*To be written (Sprint 2).*
+### FS-1: Create reservation
 
-### FS-2: <operation name>
-*To be written (Sprint 2).*
+| Field | Specification |
+|---|---|
+| **Function** | Create a reservation |
+| **Description** | Creates an active reservation for one resource and one time interval if every reservation rule holds; otherwise rejects the request and creates nothing. |
+| **Inputs** | Requesting user (identifier and role: student, academic staff or administrator), resource (identifier and type: study room or laboratory), start date-time, end date-time |
+| **Source** | REST API request from the client application or a test |
+| **Outputs** | On success: the created reservation (resource, user, start, end, status = active). On rejection: an error that names the broken rule, in Turkish (NFR-4). |
+| **Destination** | The caller; on success the reservation is stored in the database |
+| **Action** | Check, in order: start before end (SR-1); start and end on a full or half hour (SR-18); within 08:00–23:00 on the same day, every day of the week (SR-2, SR-17); length at least 1 hour (SR-4) and at most 4 hours (SR-3); not in the past and at most 7 days after the request (SR-5); the role may reserve this resource type (SR-10); no overlap with an active reservation of the same resource, adjacent intervals allowed (SR-6, SR-7). If all checks pass, create the reservation as active with no approval step (SR-16). |
+| **Requires** | A fixed list of resources (SR-20); the requesting user and role are known (synthetic test data) |
+| **Pre-condition** | The resource exists in the resource list. |
+| **Post-condition** | Success: exactly one new active reservation exists for the interval; existing reservations are unchanged. Rejection: no reservation is created and existing reservations are unchanged. |
+| **Side effects** | When two requests for the same resource and an overlapping interval arrive at the same time, at most one succeeds (SR-9). |
+
+### FS-2: Cancel reservation
+
+| Field | Specification |
+|---|---|
+| **Function** | Cancel a reservation |
+| **Description** | Changes an active reservation to cancelled if the requester has the authority and the time limit allows it. |
+| **Inputs** | Requesting user (identifier and role), reservation identifier, time of the request |
+| **Source** | REST API request from the client application or a test |
+| **Outputs** | On success: the reservation with status = cancelled. On rejection: an error that names the reason, in Turkish (NFR-4). |
+| **Destination** | The caller; the status change is stored in the database |
+| **Action** | If the requester is the administrator, cancel (SR-14). Otherwise, if the requester is not the owner, reject (SR-13). Otherwise, if the request is at least 30 minutes before the start, cancel; else reject (SR-12). See DT-1. |
+| **Requires** | The reservation exists and is active |
+| **Pre-condition** | The reservation is active. |
+| **Post-condition** | Success: the reservation is cancelled and its time slot is free for new reservations (SR-8). Rejection: the reservation stays active. |
+| **Side effects** | None. |
 
 ## Decision table (minimum 1)
 
-### DT-1: <decision name>
-*To be written (Sprint 2).*
+### DT-1: Cancellation of a reservation (SR-12, SR-13, SR-14)
+
+| Condition / action | R1 | R2 | R3 | R4 |
+|---|---|---|---|---|
+| Requester is the administrator | Y | N | N | N |
+| Requester owns the reservation | – | N | Y | Y |
+| Request is at least 30 minutes before the start | – | – | Y | N |
+| **Cancel the reservation** | X | | X | |
+| **Reject; reservation stays active** | | X | | X |
+
+"–" means the condition does not affect the outcome. Example values: a reservation starting at 14:00 can be cancelled by its owner until 13:30 (R3) but not at 13:40 (R4); the administrator can cancel it at 13:55 (R1).
 
 ## Scenarios (minimum 3)
 
-### SC-1: <scenario name>
-*To be written in Sprint 2 (initial conditions, normal flow, exceptions, concurrent activities where relevant, final state).*
+### SC-1: A student reserves a study room
 
-### SC-2: <scenario name>
-*To be written (Sprint 2).*
+- **Initial conditions:** Study room A is in the resource list and has no active reservation on the selected day. The student is known to the system. The request is made on a day before the reservation date, within the 7-day window.
+- **Normal flow:**
+  1. The student asks for the free intervals of study room A on the selected day (SR-15).
+  2. The system lists the free intervals between 08:00 and 23:00.
+  3. The student requests study room A from 10:00 to 12:00.
+  4. The system checks the rules (FS-1) and creates an active reservation.
+- **Exceptions:**
+  - The student requests a laboratory → rejected, laboratories are for academic staff and the administrator (SR-10).
+  - 10:00–14:30 → rejected, longer than 4 hours (SR-3). 10:00–10:30 → rejected, shorter than 1 hour (SR-4). 10:15–11:15 → rejected, not on a full or half hour (SR-18). 07:30–08:30 → rejected, outside opening hours (SR-2). More than 7 days ahead or in the past → rejected (SR-5).
+  - In every exception the system shows the reason in Turkish and creates no reservation (NFR-4).
+- **Concurrent activities:** another user may reserve study room A at an adjacent interval (12:00–13:00) at the same time; both succeed (SR-7).
+- **Final state:** one active reservation for study room A, 10:00–12:00, owned by the student.
 
-### SC-3: <scenario name>
-*To be written (Sprint 2).*
+### SC-2: Two users request the same slot at the same time
+
+- **Initial conditions:** Laboratory L1 has no active reservation from 14:00 to 16:00. Two academic staff members are known to the system.
+- **Normal flow:**
+  1. Both users send a request for laboratory L1, 14:00–16:00, at the same moment.
+  2. The system processes the requests so that the overlap check and the creation of the reservation cannot interleave.
+  3. The first request to complete creates an active reservation.
+  4. The second request is rejected because it overlaps the new active reservation (SR-6, SR-9).
+- **Exceptions:** if one of the requests also breaks another rule (e.g. longer than 4 hours), it is rejected for that rule and the other request succeeds.
+- **Concurrent activities:** this scenario is the concurrent case; it is verified with an integration test against the database (SRR-21).
+- **Final state:** exactly one active reservation for laboratory L1, 14:00–16:00; the other user receives a rejection naming the overlap.
+
+### SC-3: Cancelling a reservation
+
+- **Initial conditions:** A student owns an active reservation for study room A from 14:00 to 15:00 today.
+- **Normal flow:**
+  1. At 13:20 the student cancels the reservation.
+  2. The request is at least 30 minutes before the start, so the system cancels it (DT-1, R3).
+  3. Study room A from 14:00 to 15:00 is shown as free again (SR-8, SR-15).
+- **Exceptions:**
+  - At 13:40 the student tries to cancel → rejected, less than 30 minutes before the start; the reservation stays active (DT-1, R4).
+  - Another student tries to cancel it → rejected, not the owner (DT-1, R2).
+  - At 13:55 the administrator cancels it → accepted (DT-1, R1).
+- **Concurrent activities:** right after the cancellation another user may reserve study room A from 14:00 to 15:00; the request succeeds because the cancelled reservation does not block the slot (SR-8).
+- **Final state:** the student's reservation is cancelled and the slot is free (or reserved by the next user).
