@@ -30,6 +30,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 1 | Şekip Yaman Arslan | SRR-9 | `ReservationStartBeforeEndTest` (start = end, start > end) | `tdd/SRR-9-red-1` | Green, refactored; PR [#11](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/11) |
 | 2 | Batuhan Tunç | SRR-8 | `ReservationMaxDurationTest` (exactly 4 hours, longer than 4 hours) | `tdd/SRR-8-red-1` | Green, refactored |
 | 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
+| 6 | İbrahim Özel | SRR-16 | `ResourceAccessRuleTest` (student and laboratory rejected; student and study room, academic staff and administrator and laboratory allowed) | `tdd/SRR-16-red-1` | Green, no refactor needed |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -61,3 +62,16 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Red:** [0ac5782](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0ac578289a4bf627c4b4302e62b2af913e49b535), [`tdd/SRR-6-red-1`](https://github.com/MuhammedSalihYesilay/study-room-reservation/tree/tdd/SRR-6-red-1), [failure output](tdd/SRR-6-red-1.txt). Three rejection tests failed because no exception was thrown.
 - **Green:** [6a61be4](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/6a61be47e76087905a778bb06b5f3b4c794f5e74). Local `mvnw.cmd -B verify` passed with eight tests and zero failures.
 - **Refactor:** The Green implementation already follows the constructor's existing private-check pattern.
+
+### Cycle 6 — Restrict laboratories to academic staff and the administrator
+
+- **Developer(s):** İbrahim Özel
+- **Requirement / Jira ID:** SRR-16, SR-10 v2 (client feedback 2026-12-03, Q4 and Q5; 2026-12-08, Q13: the administrator may also reserve laboratories, see #25)
+- **Test description:** `edu.mcbu.srr.domain.ResourceAccessRuleTest` — a student's request for a laboratory throws `IllegalArgumentException`; a student and a study room, academic staff and a laboratory, and the administrator and a laboratory are allowed.
+- **Design note:** the roles (`Role`: student, academic staff, administrator) and resource types (`ResourceType`: study room, laboratory) come from the class diagram. The check is a separate domain rule, `ResourceAccessRule.requireAllowed(role, type)`, called before a `Reservation` is created (order in FS-1, SRR-26), so a rejected request never creates a reservation. `Reservation` itself is unchanged and does not know the user or the resource yet; SRR-19 (administrator reservations) uses the same `Role.ADMINISTRATOR`.
+- **Preparation:** commit [9307e2e](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9307e2e18a0b0708868fc331690f68d784729f10) added `Role`, `ResourceType` and an empty `ResourceAccessRule`, so that the Red test compiles.
+- **Red:** commit [9b0c6be](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9b0c6be9f615b40fa76a4f54ad7f9b69583d209e), tag `tdd/SRR-16-red-1`, failure output: [CI run 48608916937](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48608916937) and `docs/tdd/SRR-16-red-1.txt`
+- **Why the failure shows missing behavior:** the build compiled; the three "allowed" tests passed and the student-laboratory test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.`, because the rule did not exist yet.
+- **Green:** commit [601a20f](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/601a20f051c989566be12f6ca0b261a5014344f1), passing output [CI run 48609065035](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48609065035) — `requireAllowed` rejects a student and a laboratory.
+- **Refactor:** none needed; the Green change is a single condition.
+- **Numbering:** cycle 4 is SRR-10 (#22) and cycle 5 is planned for SRR-14 (#24) after the merge order #22 → #24.
