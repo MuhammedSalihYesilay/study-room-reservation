@@ -14,6 +14,7 @@ UR, SR and NFR rows were approved by the client in the review of 3 December 2026
 - **CI-1125:** client interview of 25 November 2026 (`docs/meetings/2026-11-25-client-interview.md`)
 - **CF-1203:** client feedback session of 3 December 2026 (`docs/meetings/2026-12-03-client-feedback.md`)
 - **CR-1203:** client review of 3 December 2026 (`docs/requirements/reviews/2026-12-03-mehmet-balci.md`)
+- **CF-1208:** client feedback session of 8 December 2026 (`docs/meetings/2026-12-08-client-feedback.md`)
 - **OQ:** `docs/requirements/open-questions.md`
 - **Course guide:** course project guide (organisational requirements)
 
@@ -44,7 +45,7 @@ Terms: a *user* is a student or an academic staff member; a *resource* is a stud
 | SR-7 | The system shall accept a reservation that starts exactly when another active reservation for the same resource ends (adjacent intervals). | S | F | CI-1125 §3.4; CF-1203 §3 | Back-to-back use of a resource is allowed. | Must | SR-6 | Approved | 1 | Unit test (TDD) |
 | SR-8 | A cancelled reservation shall not block new reservations for its time slot. | S | F | CI-1125 §3.3–3.4 | Cancelled slots become available again. | Must | SR-6, SR-12 | Approved | 1 | Unit test (TDD) |
 | SR-9 | When two requests for the same resource and an overlapping time slot are processed at the same time, the system shall create at most one active reservation and reject the other request. | S | F | CI-1125 §3.4; CF-1203 §3 | Concurrency must not cause double booking. | Must | SR-6 | Approved | 1 | Integration test (concurrent requests against the database) |
-| SR-10 | The system shall allow students to reserve study rooms only and academic staff to reserve study rooms and laboratories; a student's request for a laboratory shall be rejected. | S | F | CF-1203 §2, §4 (Q4, Q5) | Laboratories are for academic staff. | Must | — | Approved | 1 | Unit test (TDD) |
+| SR-10 | The system shall allow students to reserve study rooms only, and academic staff and the administrator to reserve study rooms and laboratories; a student's request for a laboratory shall be rejected. | S | F | CF-1203 §2, §4 (Q4, Q5); CF-1208 (Q13) | Laboratories are for academic staff and the administrator. | Must | — | Changed | 2 | Unit test (TDD) |
 | SR-11 | The system shall apply the same duration, opening-hour and cancellation rules to students and academic staff. | S | F | CI-1125 §2.1; CF-1203 §3 | Rules stay simple and testable for everyone. | Must | SR-2–SR-4, SR-12 | Approved | 1 | Unit test (TDD) |
 | SR-12 | The system shall accept a user's cancellation of their own reservation if it is made at least 30 minutes before the start; otherwise the cancellation shall be rejected and the reservation shall stay active. | S | F | CI-1125 §3.3; CF-1203 §3 | Late cancellations leave resources unused. | Must | — | Approved | 1 | Unit test (TDD) |
 | SR-13 | The system shall reject a regular user's attempt to cancel a reservation owned by another user. | S | F | CI-1125 §2 | Users manage only their own reservations. | Must | SR-12 | Approved | 1 | Unit test (TDD) |
@@ -53,7 +54,7 @@ Terms: a *user* is a student or an academic staff member; a *resource* is a stud
 | SR-16 | A valid reservation request shall create an active reservation immediately, without a separate approval step, for study rooms and laboratories. | S | F | CI-1125 §2.2; CF-1203 §3 | No approval workflow in the MVP. | Must | SR-1–SR-10 | Approved | 1 | Unit test |
 | SR-17 | The system shall accept reservations on every day of the week, including weekends and public holidays, within the opening hours of SR-2. | S | F | CR-1203 | Resources are open every day. | Must | SR-2 | Approved | 1 | Unit test (TDD) |
 | SR-18 | The system shall reject a reservation request whose start or end time is not on a full or half hour (e.g. 11:00 or 11:30 is allowed, 11:17 is rejected). | S | F | CR-1203 | Reservations use 30-minute slots. | Must | SR-1 | Approved | 1 | Unit test (TDD) |
-| SR-19 | The system shall allow the administrator to create reservations; the same rules (SR-1–SR-9, SR-17, SR-18) shall apply to them. | S | F | CR-1203 | The administrator may book on behalf of the library or laboratory. | Should | SR-1–SR-9 | Approved | 1 | Unit test (TDD) |
+| SR-19 | The system shall allow the administrator to create reservations for study rooms and laboratories; the same rules (SR-1–SR-9, SR-17, SR-18) shall apply to them. | S | F | CR-1203; CF-1208 (Q13) | The administrator may book on behalf of the library or laboratory. | Should | SR-1–SR-9, SR-10 | Changed | 2 | Unit test (TDD) |
 | SR-20 | The system shall use a fixed list of study rooms and laboratories; adding or removing resources through the system is not required in the MVP. | S | F | CR-1203 | Keeps the MVP small; the resource list rarely changes. | Should | — | Approved | 1 | Review of seed data |
 
 ## Non-functional requirements
