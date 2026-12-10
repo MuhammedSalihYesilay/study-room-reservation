@@ -53,7 +53,7 @@ sequenceDiagram
 
 | Step | Requirements |
 |---|---|
-| Role and resource type (3) | SR-10, SR-19 (administrator and laboratories: open question, see the use case diagram) |
+| Role and resource type (3) | SR-10 v2, SR-19 (students: study rooms only; academic staff and the administrator: study rooms and laboratories, CR-1) |
 | Time window (4) | SR-5 |
 | Constructor rules (5) | SR-1, SR-2, SR-3, SR-4, SR-18; same rules for every role (SR-11); every day accepted (SR-17) |
 | Overlap check and save (10–21) | SR-6, SR-7, SR-8, SR-9, SR-16 |

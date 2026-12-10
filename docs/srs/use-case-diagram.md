@@ -32,7 +32,7 @@ flowchart LR
     staff --- UC4
 
     admin --- UC3a
-    admin -. "open question" .- UC3b
+    admin --- UC3b
     admin --- UC5
     admin --- UC6
 
@@ -46,7 +46,7 @@ flowchart LR
 |---|---|---|
 | Student | Views resources and free intervals, reserves study rooms only, cancels own reservations. | UR-1, UR-2, UR-4, SR-10 |
 | Academic staff | Views resources and free intervals, reserves study rooms and laboratories, cancels own reservations. | UR-1, UR-3, UR-4, SR-10 |
-| Administrator | Views all reservations, cancels any reservation at any time and creates reservations under the same rules as other users. | UR-5, SR-14, SR-19 |
+| Administrator | Views all reservations, cancels any reservation at any time and reserves study rooms and laboratories under the same rules as other users. | UR-5, SR-10, SR-14, SR-19 |
 
 Security / cleaning staff are affected by usage times but do not use the system (see `docs/stakeholders.md`), so they are not actors.
 
@@ -56,7 +56,7 @@ Security / cleaning staff are affected by usage times but do not use the system 
 |---|---|---|---|---|
 | UC1 | View resources and free intervals for a day | Student, Academic staff | UR-1, SR-15, SR-20 | Free intervals between 08:00 and 23:00; the resource list is fixed seed data. |
 | UC3a | Reserve a study room | Student, Academic staff, Administrator | UR-2, UR-3, UR-5, SR-16, SR-19 | Always includes UC7. A valid request creates an active reservation immediately (no approval step). |
-| UC3b | Reserve a laboratory | Academic staff (Administrator: open question) | UR-3, SR-10, SR-16 | Always includes UC7. A student's request for a laboratory is rejected (SR-10). |
+| UC3b | Reserve a laboratory | Academic staff, Administrator | UR-3, UR-5, SR-10, SR-16, SR-19 | Always includes UC7. A student's request for a laboratory is rejected (SR-10). |
 | UC4 | Cancel own reservation | Student, Academic staff | UR-4, SR-12, SR-13 | At least 30 minutes before the start; another user's reservation cannot be cancelled. |
 | UC5 | View all reservations | Administrator | UR-5, SR-14 | |
 | UC6 | Cancel any reservation | Administrator | UR-5, SR-14 | Not subject to the 30-minute limit. |
@@ -64,6 +64,4 @@ Security / cleaning staff are affected by usage times but do not use the system 
 
 Change from version 1: Q4 and Q5 are resolved, so "Create reservation" is split into UC3a (study room) and UC3b (laboratory); "View rooms and laboratories" and "View availability" are merged into UC1 to match UR-1; the administrator can now create reservations (SR-19).
 
-## Open point
-
-Whether the administrator may reserve a laboratory is not answered yet: SR-10 lets only academic staff reserve laboratories, while SR-19 lets the administrator create reservations. The dashed line between the administrator and UC3b stays until the client answers (planned for the client session on 8 December 2026); the answer will be recorded in `docs/requirements/open-questions.md` and this diagram updated.
+Update of 11 December 2026: the client answered Q13 on 8 December 2026 (`docs/meetings/2026-12-08-client-feedback.md`, change request CR-1): the administrator may reserve study rooms **and laboratories** under the same rules (SR-10 v2, SR-19 v2). The dashed "open question" line between the administrator and UC3b is now a normal association, and UC3b lists the administrator as an actor.

@@ -54,7 +54,7 @@ classDiagram
     User --> "1" Role
     Reservation --> "1" ReservationStatus
 
-    note for Role "SR-10: STUDENT reserves study rooms only; ACADEMIC_STAFF reserves study rooms and laboratories. SR-19: ADMINISTRATOR creates reservations under the same rules (laboratories: open question)"
+    note for Role "SR-10 v2: STUDENT reserves study rooms only; ACADEMIC_STAFF and ADMINISTRATOR reserve study rooms and laboratories. SR-19: ADMINISTRATOR creates reservations under the same rules"
     note for Resource "SR-20: fixed list (seed data)"
 ```
 
@@ -75,14 +75,14 @@ Rule values come only from the client (requirements table v1). "Checked in" for 
 | Rule | Requirement | Jira item | Checked in | Status |
 |---|---|---|---|---|
 | Start must be before end | SR-1 | SRR-9 | `Reservation` constructor | Implemented (PR #11) |
-| Within opening hours 08:00–23:00 | SR-2 | SRR-6 | `Reservation` constructor | Planned |
-| At most 4 hours; exactly 4 hours allowed | SR-3 | SRR-8 | `Reservation` constructor | Planned |
-| At least 1 hour; exactly 1 hour allowed | SR-4 | SRR-14 | `Reservation` constructor (needs only start and end) | Planned |
-| Start and end on a full or half hour | SR-18 | SRR-18 | `Reservation` constructor (needs only start and end) | Planned |
-| Every day of the week, including weekends and public holidays | SR-17 | SRR-17 | No separate check: no rule rejects a day; a test shows that a weekend reservation is accepted | Planned |
+| Within opening hours 08:00–23:00 | SR-2 | SRR-6 | `Reservation` constructor | Implemented (PR #18) |
+| At most 4 hours; exactly 4 hours allowed | SR-3 | SRR-8 | `Reservation` constructor | Implemented (PR #17) |
+| At least 1 hour; exactly 1 hour allowed | SR-4 | SRR-14 | `Reservation` constructor (needs only start and end) | In review (PR #24) |
+| Start and end on a full or half hour | SR-18 | SRR-18 | `Reservation` constructor (needs only start and end) | In review (PR #29) |
+| Every day of the week, including weekends and public holidays | SR-17 | SRR-17 | No separate check: no rule rejects a day; a test shows that a weekend reservation is accepted | Implemented (PR #19) |
 | Not in the past; at most 7 days after the request (exactly 7 days allowed) | SR-5 | SRR-15 | Needs the time of the request, so not the constructor alone; the current time is passed in when the request is handled (decided in SRR-15) | Planned |
-| Students reserve study rooms only; academic staff reserve study rooms and laboratories | SR-10 | SRR-16 | Needs the owner's `Role` and the resource's `ResourceType`; checked where a reservation is created for a user and a resource | Planned |
-| Administrator creates reservations under the same rules | SR-19 | SRR-19 | Same checks as above; laboratory access for the administrator is an open question | Planned |
+| Students reserve study rooms only; academic staff and the administrator reserve study rooms and laboratories (SR-10 v2, CR-1) | SR-10 | SRR-16 | Needs the owner's `Role` and the resource's `ResourceType`; a separate rule `ResourceAccessRule.requireAllowed(role, type)` is called before a `Reservation` is created | In review (PR #27) |
+| Administrator creates reservations under the same rules, including laboratories | SR-19 | SRR-19 | Same checks as above (the administrator may reserve laboratories, client feedback 2026-12-08, CR-1) | Planned |
 | No overlap with an active reservation of the same resource; adjacent intervals allowed; cancelled reservations do not block | SR-6, SR-7, SR-8 | SRR-7 | Not in the constructor: the check needs the other active reservations of the same resource. `overlaps` compares two reservations; checking a new request against all of them belongs where reservations are created and stored | Planned |
 | At most one active reservation for simultaneous overlapping requests | SR-9 | SRR-7, SRR-10 | Where reservations are stored (transaction / database), decided in SRR-7 and SRR-10 | Planned |
 | User cancels own reservation at least 30 minutes before the start; not another user's | SR-12, SR-13 | — (no Jira item yet) | `cancel` | Planned |
@@ -90,4 +90,4 @@ Rule values come only from the client (requirements table v1). "Checked in" for 
 
 The same rules apply to students and academic staff (SR-11). `overlaps` and `cancel` are planned operations; they are not implemented yet. The reservation lifecycle (active, cancelled) is shown in `docs/srs/state-diagram.md`.
 
-Change from version 1: rule table now uses requirement IDs and covers the rules added on 3 December 2026 (SR-4, SR-5, SR-10, SR-17–SR-20); notes for role / resource-type access and the fixed resource list.
+Change from version 1: rule table now uses requirement IDs and covers the rules added on 3 December 2026 (SR-4, SR-5, SR-10, SR-17–SR-20); notes for role / resource-type access and the fixed resource list. Update of 11 December 2026: SR-10 v2 / SR-19 (administrator may reserve laboratories, CR-1) and current status of each rule.
