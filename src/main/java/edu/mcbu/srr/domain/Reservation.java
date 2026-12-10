@@ -28,6 +28,7 @@ public class Reservation {
         requireStartBeforeEnd(start, end);
         requireWithinOpeningHours(start, end);
         requireMaxDuration(start, end);
+        requireHalfHourSlots(start, end);
         this.start = start;
         this.end = end;
     }
@@ -45,6 +46,15 @@ public class Reservation {
         if (Duration.between(start, end).compareTo(MAX_DURATION) > 0) {
             throw new IllegalArgumentException("Reservation from " + start + " to " + end
                     + " is longer than the maximum of " + MAX_DURATION.toHours() + " hours");
+        }
+    }
+
+    /** SRR-18 / SR-18: a reservation starts and ends on a full or half hour (client review 2026-12-03). */
+    private static void requireHalfHourSlots(LocalDateTime start, LocalDateTime end) {
+        if (start.getMinute() % 30 != 0 || start.getSecond() != 0 || start.getNano() != 0
+                || end.getMinute() % 30 != 0 || end.getSecond() != 0 || end.getNano() != 0) {
+            throw new IllegalArgumentException("Reservation from " + start + " to " + end
+                    + " must start and end on a full or half hour");
         }
     }
 
