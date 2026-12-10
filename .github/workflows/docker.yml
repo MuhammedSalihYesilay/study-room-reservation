@@ -1,0 +1,51 @@
+name: Docker
+
+# SRR-22: build the image, start the Docker Compose stack (API + PostgreSQL)
+# and check that the Actuator health endpoint reports UP.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Generate a throwaway database password
+        run: |
+          password="$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          echo "SRR_DB_PASSWORD=$password" >> "$GITHUB_ENV"
+
+      - name: Build the image and start the stack
+        run: docker compose up -d --build
+
+      - name: Wait for the health check to report UP
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/actuator/health > health.json 2>/dev/null \
+                && grep -q '"status":"UP"' health.json; then
+              echo "Health check UP after about $((i * 2)) seconds:"
+              cat health.json; echo
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Health check did not report UP within 120 seconds"
+          docker compose logs app
+          exit 1
+
+      - name: Show container status
+        if: always()
+        run: docker compose ps
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

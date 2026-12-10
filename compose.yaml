@@ -1,0 +1,40 @@
+# SRR-22: local / test deployment of the API with PostgreSQL.
+# Usage (see docs/setup-guide.md):
+#   export SRR_DB_PASSWORD=<choose a local password>   # or put it in a local .env file (never commit it)
+#   docker compose up -d --build
+#   curl http://localhost:8080/actuator/health          # {"status":"UP",...}
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: srr
+      POSTGRES_USER: ${SRR_DB_USERNAME:-srr_user}
+      POSTGRES_PASSWORD: ${SRR_DB_PASSWORD:?Set SRR_DB_PASSWORD (see docs/setup-guide.md)}
+    volumes:
+      - srr-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  app:
+    build: .
+    # SRR_IMAGE lets a deployment run a specific tagged image (needed later for rollback, SRR-25).
+    image: ${SRR_IMAGE:-study-room-reservation:local}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SRR_DB_URL: jdbc:postgresql://db:5432/srr
+      SRR_DB_USERNAME: ${SRR_DB_USERNAME:-srr_user}
+      SRR_DB_PASSWORD: ${SRR_DB_PASSWORD:?Set SRR_DB_PASSWORD (see docs/setup-guide.md)}
+      # No migration tool yet, so the test deployment lets Hibernate create the schema.
+      SRR_DDL_AUTO: ${SRR_DDL_AUTO:-update}
+    ports:
+      - "${SRR_HTTP_PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  srr-db-data:
