@@ -1,0 +1,17 @@
+# SRR-14 Red failure output (local run: ./mvnw test -Dtest=ReservationMinDurationTest, commit de94e6c, tag tdd/SRR-14-red-1)
+
+-------------------------------------------------------------------------------
+Test set: edu.mcbu.srr.domain.ReservationMinDurationTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.224 s <<< FAILURE! -- in edu.mcbu.srr.domain.ReservationMinDurationTest
+edu.mcbu.srr.domain.ReservationMinDurationTest.rejectsReservationShorterThanOneHour -- Time elapsed: 0.138 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at edu.mcbu.srr.domain.ReservationMinDurationTest.rejectsReservationShorterThanOneHour(ReservationMinDurationTest.java:37)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
