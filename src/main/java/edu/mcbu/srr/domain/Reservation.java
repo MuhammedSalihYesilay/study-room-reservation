@@ -18,6 +18,9 @@ public class Reservation {
     /** SRR-8 / SR-3: maximum length of a single reservation (client interview 2026-11-25, section 3.2). */
     static final Duration MAX_DURATION = Duration.ofHours(4);
 
+    /** SRR-18 / SR-18: reservations use 30-minute slots (client review 2026-12-03). */
+    static final Duration SLOT_LENGTH = Duration.ofMinutes(30);
+
     private static final LocalTime OPENING_TIME = LocalTime.of(8, 0);
     private static final LocalTime CLOSING_TIME = LocalTime.of(23, 0);
 
@@ -28,6 +31,7 @@ public class Reservation {
         requireStartBeforeEnd(start, end);
         requireWithinOpeningHours(start, end);
         requireMaxDuration(start, end);
+        requireHalfHourSlots(start, end);
         this.start = start;
         this.end = end;
     }
@@ -46,6 +50,20 @@ public class Reservation {
             throw new IllegalArgumentException("Reservation from " + start + " to " + end
                     + " is longer than the maximum of " + MAX_DURATION.toHours() + " hours");
         }
+    }
+
+    /** SRR-18 / SR-18: a reservation starts and ends on a full or half hour (client review 2026-12-03). */
+    private static void requireHalfHourSlots(LocalDateTime start, LocalDateTime end) {
+        if (!isOnSlotBoundary(start) || !isOnSlotBoundary(end)) {
+            throw new IllegalArgumentException("Reservation from " + start + " to " + end
+                    + " must start and end on a full or half hour ("
+                    + SLOT_LENGTH.toMinutes() + "-minute slots)");
+        }
+    }
+
+    /** True if the time is exactly on a slot boundary, with no extra seconds or nanoseconds. */
+    private static boolean isOnSlotBoundary(LocalDateTime time) {
+        return time.toLocalTime().toNanoOfDay() % SLOT_LENGTH.toNanos() == 0;
     }
 
     private static void requireWithinOpeningHours(LocalDateTime start, LocalDateTime end) {
