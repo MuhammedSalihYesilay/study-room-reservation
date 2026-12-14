@@ -1,0 +1,15 @@
+Command: mvnw.cmd -B -Dtest=ReservationOpeningHoursTest test
+Red commit: 0ac578289a4bf627c4b4302e62b2af913e49b535
+
+[ERROR] Tests run: 5, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.102 s <<< FAILURE! -- in edu.mcbu.srr.domain.ReservationOpeningHoursTest
+[ERROR] edu.mcbu.srr.domain.ReservationOpeningHoursTest.rejectsAReservationSpanningClosedHoursOvernight -- Time elapsed: 0.011 s <<< FAILURE!
+	at edu.mcbu.srr.domain.ReservationOpeningHoursTest.rejectsAReservationSpanningClosedHoursOvernight(ReservationOpeningHoursTest.java:39)
+[ERROR] edu.mcbu.srr.domain.ReservationOpeningHoursTest.rejectsAReservationStartingBeforeOpeningTime -- Time elapsed: 0.003 s <<< FAILURE!
+	at edu.mcbu.srr.domain.ReservationOpeningHoursTest.rejectsAReservationStartingBeforeOpeningTime(ReservationOpeningHoursTest.java:17)
+[ERROR] edu.mcbu.srr.domain.ReservationOpeningHoursTest.rejectsAReservationEndingAfterClosingTime -- Time elapsed: 0.003 s <<< FAILURE!
+	at edu.mcbu.srr.domain.ReservationOpeningHoursTest.rejectsAReservationEndingAfterClosingTime(ReservationOpeningHoursTest.java:23)
+[ERROR]   ReservationOpeningHoursTest.rejectsAReservationEndingAfterClosingTime:23 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ReservationOpeningHoursTest.rejectsAReservationSpanningClosedHoursOvernight:39 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ReservationOpeningHoursTest.rejectsAReservationStartingBeforeOpeningTime:17 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 5, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
