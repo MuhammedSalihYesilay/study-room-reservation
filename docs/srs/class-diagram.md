@@ -72,7 +72,7 @@ classDiagram
 | Start must be before end | — | SRR-9 | `Reservation` constructor |
 | Within opening hours | 08:00–23:00 | SRR-6 | `Reservation` constructor |
 | Maximum duration | 4 hours, exactly 4 hours allowed | SRR-8 | `Reservation` constructor |
-| No overlap with an active reservation of the same resource; adjacent intervals allowed | — | SRR-7 (Sprint 2) | Not in the constructor: the check needs the other active reservations of the same resource. `overlaps` compares two reservations; checking a new request against all of them belongs where reservations are created and stored (decided in SRR-7). |
+| No overlap with an active reservation of the same resource; adjacent intervals allowed | — | SRR-7 (Sprint 2) | `ReservationService.book` loads the active reservations of the requested room and applies `OverlapRule` before saving. |
 | User cancellation | at least 30 minutes before the start; administrator at any time | later Sprint | `cancel` |
 
-`overlaps` and `cancel` are planned operations from the backlog; they are not implemented yet.
+`OverlapRule` owns the interval comparison. The `cancel` operation in the diagram is planned.

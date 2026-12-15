@@ -31,6 +31,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 2 | Batuhan Tunç | SRR-8 | `ReservationMaxDurationTest` (exactly 4 hours, longer than 4 hours) | `tdd/SRR-8-red-1` | Green, refactored |
 | 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
 | 4 | İbrahim Özel | SRR-10 | `ReservationPersistenceTest` (save and read back from the H2 test database) | `tdd/SRR-10-red-1` | Green, no refactor needed |
+| 9 | Umut Şahin (driver), İbrahim Özel (pair review) | SRR-7 | `ReservationOverlapTest` | `tdd/SRR-7-red-1` | Red verified in CI, Green verified locally, pair review completed |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -74,3 +75,14 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Why the failure shows missing behavior:** the build compiled and the row was saved and read back, but all five assertions failed (`expected: <1> but was: <null>` and so on), because the entity did not store the reservation's values yet.
 - **Green:** commit [0981041](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0981041966ed022109dcf6b068842b5809ff913f), passing output [CI run 47823535677](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/47823535677) — the constructor fills the columns from the domain `Reservation` and marks a new reservation `ACTIVE`.
 - **Refactor:** none needed; the Green change is five assignments in one constructor. Two corrections were made before the Red commit: the status is stored as text (`EnumType.STRING`) because H2 in PostgreSQL mode rejected the default `TINYINT` column, and the test is named `*Test` (not `*IT`) because the build has no failsafe plugin, so an `*IT` class would not run in CI.
+
+### Cycle 9 — Reject overlapping reservations for the same room
+
+- **Developer(s):** Umut Şahin (driver), İbrahim Özel (pair review).
+- **Requirement / Jira ID:** SRR-7. Active reservations for the same room cannot overlap. Adjacent slots and slots released by cancellation are available.
+- **Test description:** `ReservationOverlapTest` exercises the booking service and H2 persistence. The Red test expects a conflicting request to fail without changing the existing reservation. The three additional Green scenarios protect against rejecting adjacent, cancelled-slot, or different-room bookings. They also pass against the Red skeleton, where only the overlap assertion fails.
+- **Preparation:** `dc1ce4c` introduced the service skeleton so the Red test could compile and exercise the booking path.
+- **Red:** [2990b1c](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/2990b1c332d0467caf6c4593efe3d436a3aa7437), tag `tdd/SRR-7-red-1`, [CI run](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49647984755), [failure output](tdd/SRR-7-red-1.txt).
+- **Why the failure shows missing behavior:** CI ran 15 tests and reported one assertion failure and zero errors. The booking service accepted the overlapping request instead of throwing `IllegalArgumentException`.
+- **Green:** `30f2ade` filters by room and active status and checks `OverlapRule` before saving a request. [Passing Maven output](tdd/SRR-7-green.txt).
+- **Refactor and follow-up:** The rule stays in a separate domain class. Commit `9bdda32` adds three regression tests after Green for reverse adjacency, a surrounding interval, and an identical interval. All passed on their first run.
