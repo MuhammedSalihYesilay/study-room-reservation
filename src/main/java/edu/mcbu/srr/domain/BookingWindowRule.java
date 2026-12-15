@@ -22,5 +22,13 @@ public final class BookingWindowRule {
     }
 
     public void requireWithinBookingWindow(LocalDateTime start) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (start.isBefore(now)) {
+            throw new IllegalArgumentException("A reservation cannot start in the past: " + start);
+        }
+        if (start.isAfter(now.plusDays(7))) {
+            throw new IllegalArgumentException(
+                    "A reservation cannot start more than 7 days ahead: " + start);
+        }
     }
 }
