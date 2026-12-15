@@ -1,6 +1,8 @@
 Commit: e2c74858700b040aaf03cffa8e93a66af7711507 (tag tdd/SRR-15-red-1)
 Branch: feature/SRR-15-booking-window
-Command: mvnw.cmd -B verify (local run, Windows, Java 22)
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49484428135 (conclusion: failure, same 2 failures, Tests run: 18)
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49484428135/job/152335556727
+Command: mvnw.cmd -B verify (local run, Windows, Java 22); CI runs ./mvnw -B verify
 Excerpt of the local output (Spring Boot and Hibernate log lines and framework stack frames removed):
 
 [INFO] -------------------------------------------------------
