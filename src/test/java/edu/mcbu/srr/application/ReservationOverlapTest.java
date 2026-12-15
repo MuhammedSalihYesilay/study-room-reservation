@@ -55,6 +55,54 @@ class ReservationOverlapTest {
                 () -> assertEquals(ReservationStatus.ACTIVE, existing.getStatus()));
     }
 
+    @Test
+    void acceptsAnAdjacentReservationInTheSameRoom() {
+        saveActiveReservation();
+
+        Long newId = service.book(ROOM, NEW_OWNER, ELEVEN, ELEVEN.plusHours(1));
+
+        assertStoredReservation(newId, ROOM, ELEVEN, ELEVEN.plusHours(1));
+    }
+
+    @Test
+    void acceptsTheSameSlotWhenTheExistingReservationWasCancelled() {
+        Long existingId = saveActiveReservation();
+        entityManager.createQuery("update ReservationEntity r set r.status = :status where r.id = :id")
+                .setParameter("status", ReservationStatus.CANCELLED)
+                .setParameter("id", existingId)
+                .executeUpdate();
+        entityManager.clear();
+
+        Long newId = service.book(ROOM, NEW_OWNER, TEN, ELEVEN);
+
+        assertStoredReservation(newId, ROOM, TEN, ELEVEN);
+        assertEquals(ReservationStatus.CANCELLED,
+                repository.findById(existingId).orElseThrow().getStatus());
+    }
+
+    @Test
+    void acceptsAnOverlappingSlotInAnotherRoomForAnotherUser() {
+        saveActiveReservation();
+        long otherRoom = ROOM + 1;
+
+        Long newId = service.book(otherRoom, NEW_OWNER, TEN, ELEVEN);
+
+        assertStoredReservation(newId, otherRoom, TEN, ELEVEN);
+    }
+
+    private void assertStoredReservation(Long id, long room, LocalDateTime start, LocalDateTime end) {
+        entityManager.flush();
+        entityManager.clear();
+        ReservationEntity newReservation = repository.findById(id).orElseThrow();
+        assertAll(
+                () -> assertEquals(room, newReservation.getResourceId()),
+                () -> assertEquals(NEW_OWNER, newReservation.getOwnerId()),
+                () -> assertEquals(start, newReservation.getStartTime()),
+                () -> assertEquals(end, newReservation.getEndTime()),
+                () -> assertEquals(ReservationStatus.ACTIVE, newReservation.getStatus()));
+    }
+
+
     private Long saveActiveReservation() {
         return repository.saveAndFlush(
                 new ReservationEntity(new Reservation(TEN, ELEVEN), ROOM, EXISTING_OWNER))
