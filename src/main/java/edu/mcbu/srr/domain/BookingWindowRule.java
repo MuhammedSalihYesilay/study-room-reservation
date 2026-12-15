@@ -15,6 +15,8 @@ import java.util.Objects;
  */
 public final class BookingWindowRule {
 
+    private static final int MAX_DAYS_AHEAD = 7;
+
     private final Clock clock;
 
     public BookingWindowRule(Clock clock) {
@@ -23,12 +25,20 @@ public final class BookingWindowRule {
 
     public void requireWithinBookingWindow(LocalDateTime start) {
         LocalDateTime now = LocalDateTime.now(clock);
+        requireNotInPast(start, now);
+        requireNotTooFarAhead(start, now);
+    }
+
+    private static void requireNotInPast(LocalDateTime start, LocalDateTime now) {
         if (start.isBefore(now)) {
             throw new IllegalArgumentException("A reservation cannot start in the past: " + start);
         }
-        if (start.isAfter(now.plusDays(7))) {
-            throw new IllegalArgumentException(
-                    "A reservation cannot start more than 7 days ahead: " + start);
+    }
+
+    private static void requireNotTooFarAhead(LocalDateTime start, LocalDateTime now) {
+        if (start.isAfter(now.plusDays(MAX_DAYS_AHEAD))) {
+            throw new IllegalArgumentException("A reservation cannot start more than "
+                    + MAX_DAYS_AHEAD + " days ahead: " + start);
         }
     }
 }
