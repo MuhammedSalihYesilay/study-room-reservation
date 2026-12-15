@@ -2,6 +2,7 @@ package edu.mcbu.srr.domain;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 /**
  * A reservation of a study room or laboratory for a time interval.
@@ -17,11 +18,15 @@ public class Reservation {
     /** SRR-8 / SR-3: maximum length of a single reservation (client interview 2026-11-25, section 3.2). */
     static final Duration MAX_DURATION = Duration.ofHours(4);
 
+    private static final LocalTime OPENING_TIME = LocalTime.of(8, 0);
+    private static final LocalTime CLOSING_TIME = LocalTime.of(23, 0);
+
     private final LocalDateTime start;
     private final LocalDateTime end;
 
     public Reservation(LocalDateTime start, LocalDateTime end) {
         requireStartBeforeEnd(start, end);
+        requireWithinOpeningHours(start, end);
         requireMaxDuration(start, end);
         this.start = start;
         this.end = end;
@@ -40,6 +45,15 @@ public class Reservation {
         if (Duration.between(start, end).compareTo(MAX_DURATION) > 0) {
             throw new IllegalArgumentException("Reservation from " + start + " to " + end
                     + " is longer than the maximum of " + MAX_DURATION.toHours() + " hours");
+        }
+    }
+
+    private static void requireWithinOpeningHours(LocalDateTime start, LocalDateTime end) {
+        if (!start.toLocalDate().equals(end.toLocalDate())
+                || start.toLocalTime().isBefore(OPENING_TIME)
+                || end.toLocalTime().isAfter(CLOSING_TIME)) {
+            throw new IllegalArgumentException(
+                    "Reservation must be within daily opening hours (08:00–23:00)");
         }
     }
 
