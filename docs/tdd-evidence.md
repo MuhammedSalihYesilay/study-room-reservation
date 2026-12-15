@@ -30,6 +30,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 1 | Şekip Yaman Arslan | SRR-9 | `ReservationStartBeforeEndTest` (start = end, start > end) | `tdd/SRR-9-red-1` | Green, refactored; PR [#11](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/11) |
 | 2 | Batuhan Tunç | SRR-8 | `ReservationMaxDurationTest` (exactly 4 hours, longer than 4 hours) | `tdd/SRR-8-red-1` | Green, refactored |
 | 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
+| 4 | İbrahim Özel | SRR-10 | `ReservationPersistenceTest` (save and read back from the H2 test database) | `tdd/SRR-10-red-1` | Green, no refactor needed |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -61,3 +62,15 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Red:** [0ac5782](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0ac578289a4bf627c4b4302e62b2af913e49b535), [`tdd/SRR-6-red-1`](https://github.com/MuhammedSalihYesilay/study-room-reservation/tree/tdd/SRR-6-red-1), [failure output](tdd/SRR-6-red-1.txt). Three rejection tests failed because no exception was thrown.
 - **Green:** [6a61be4](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/6a61be47e76087905a778bb06b5f3b4c794f5e74). Local `mvnw.cmd -B verify` passed with eight tests and zero failures.
 - **Refactor:** The Green implementation already follows the constructor's existing private-check pattern.
+
+### Cycle 4 — Store a reservation and read it back from the database
+
+- **Developer(s):** İbrahim Özel
+- **Requirement / Jira ID:** SRR-10 (backlog: "Given a valid reservation, when it is saved, then it can be read back from the database with the same resource, user, start, end and status"; integration test runs in CI with the H2 test profile)
+- **Test description:** `edu.mcbu.srr.infrastructure.ReservationPersistenceTest` (`@DataJpaTest`, `test` profile) — a `Reservation` from 10:00 to 11:00 for resource 1 and user 7 is saved through `ReservationJpaRepository`, the persistence context is cleared, and the row read back has the same resource, user, start, end and status `ACTIVE`.
+- **Design note:** `Resource` and `User` do not exist in the domain yet, so the row stores them as ids (`resourceId`, `ownerId`). The domain `Reservation` is unchanged and stays free of framework dependencies; the JPA mapping is in `edu.mcbu.srr.infrastructure.ReservationEntity`. When `Resource` and `User` are added (e.g. SRR-16, SRR-21), the id columns can become real associations.
+- **Preparation:** commit [b3cf428](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/b3cf428) added `ReservationStatus`, an empty `ReservationEntity` (columns declared, constructor does not fill them) and `ReservationJpaRepository`, so that the Red test compiles.
+- **Red:** commit [10eb966](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/10eb966afde57e232d6b5fa3162d50c7d84f8d91), tag `tdd/SRR-10-red-1`, failure output: [CI run 47823307869](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/47823307869) and `docs/tdd/SRR-10-red-1.txt`
+- **Why the failure shows missing behavior:** the build compiled and the row was saved and read back, but all five assertions failed (`expected: <1> but was: <null>` and so on), because the entity did not store the reservation's values yet.
+- **Green:** commit [0981041](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0981041966ed022109dcf6b068842b5809ff913f), passing output [CI run 47823535677](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/47823535677) — the constructor fills the columns from the domain `Reservation` and marks a new reservation `ACTIVE`.
+- **Refactor:** none needed; the Green change is five assignments in one constructor. Two corrections were made before the Red commit: the status is stored as text (`EnumType.STRING`) because H2 in PostgreSQL mode rejected the default `TINYINT` column, and the test is named `*Test` (not `*IT`) because the build has no failsafe plugin, so an `*IT` class would not run in CI.
