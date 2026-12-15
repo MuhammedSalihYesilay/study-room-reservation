@@ -90,6 +90,33 @@ class ReservationOverlapTest {
         assertStoredReservation(newId, otherRoom, TEN, ELEVEN);
     }
 
+    @Test
+    void acceptsAnAdjacentReservationEndingAtTheExistingStart() {
+        saveActiveReservation();
+        LocalDateTime nine = TEN.minusHours(1);
+
+        Long newId = service.book(ROOM, NEW_OWNER, nine, TEN);
+
+        assertStoredReservation(newId, ROOM, nine, TEN);
+    }
+
+    @Test
+    void rejectsAReservationEnclosingTheExistingSlot() {
+        saveActiveReservation();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.book(ROOM, NEW_OWNER, TEN.minusHours(1), ELEVEN.plusHours(1)));
+    }
+
+    @Test
+    void rejectsAnIdenticalSlotInTheSameRoom() {
+        saveActiveReservation();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.book(ROOM, NEW_OWNER, TEN, ELEVEN));
+    }
+
+
     private void assertStoredReservation(Long id, long room, LocalDateTime start, LocalDateTime end) {
         entityManager.flush();
         entityManager.clear();
@@ -101,7 +128,6 @@ class ReservationOverlapTest {
                 () -> assertEquals(end, newReservation.getEndTime()),
                 () -> assertEquals(ReservationStatus.ACTIVE, newReservation.getStatus()));
     }
-
 
     private Long saveActiveReservation() {
         return repository.saveAndFlush(
