@@ -23,11 +23,17 @@ public final class ActiveReservationLimitRule {
     }
 
     public void requireNoUnfinishedReservation(Iterable<LocalDateTime> activeReservationEnds) {
-        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime requestTime = LocalDateTime.now(clock);
         for (LocalDateTime end : activeReservationEnds) {
-            if (end.isAfter(now)) {
-                throw new IllegalArgumentException("The user already has an active reservation until " + end);
+            if (hasNotEnded(end, requestTime)) {
+                throw new IllegalArgumentException("A user can have only one active reservation at a time"
+                        + " (SR-21); the current one ends at " + end);
             }
         }
+    }
+
+    /** A reservation that ends exactly at the request time has ended. */
+    private static boolean hasNotEnded(LocalDateTime end, LocalDateTime requestTime) {
+        return end.isAfter(requestTime);
     }
 }
