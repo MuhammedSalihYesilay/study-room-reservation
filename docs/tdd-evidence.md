@@ -32,6 +32,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
 | 4 | İbrahim Özel | SRR-10 | `ReservationPersistenceTest` (save and read back from the H2 test database) | `tdd/SRR-10-red-1` | Green, no refactor needed |
 | 5 | Batuhan Tunç | SRR-14 | `ReservationMinDurationTest` (exactly 1 hour, shorter than 1 hour) | `tdd/SRR-14-red-1` | Green, refactored |
+| 10 | Şekip Yaman Arslan | SRR-31 | `ActiveReservationLimitRuleTest` (reservation still running, later reservation, ended, ends exactly at the request time, none) | `tdd/SRR-31-red-1` | Green, refactored; PR pending |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -85,3 +86,16 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Why the failure shows missing behavior:** the build compiled; the 1-hour test passed and the 30-minute test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` The class accepted any positive length up to 4 hours because the minimum rule did not exist yet.
 - **Green:** commit [500aba2](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/500aba2a28aca717951aafc5d4091b6dd4af0536) — new private check `requireMinDuration`, called from the constructor after `requireMaxDuration`. All tests pass.
 - **Refactor:** commit [0801edb](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0801edb1ddb75d3b1f2ae69603d1511684ae2785) — the limit is named `MIN_DURATION` next to `MAX_DURATION` and the error message uses it. Tests unchanged.
+
+### Cycle 10 — One active reservation per user (SR-21)
+
+- **Developer(s):** Şekip Yaman Arslan
+- **Requirement / Jira ID:** SRR-31, SR-21 (client feedback 2026-12-15, CF-1215 Q14; change request CR-2 in #34)
+- **Test description:** `edu.mcbu.srr.domain.ActiveReservationLimitRuleTest` — the request time is fixed at 17 December 2026 10:00 (Europe/Istanbul) with `Clock.fixed`. The rule gets the end times of the same user's **active** reservations. A reservation that is still running (ends 11:00) or a later one (18 Dec, ends 15:00) throws `IllegalArgumentException`; a reservation that ended at 09:00, one that ends exactly at 10:00, and no reservation are accepted. The administrator case is not tested yet because Q15 is open.
+- **Design note:** a separate domain rule, `ActiveReservationLimitRule.requireNoUnfinishedReservation(activeReservationEnds)`, in the same style as `ResourceAccessRule` (SRR-16) and `BookingWindowRule` (SRR-15). A cancelled reservation does not count because the caller passes only active reservations (the repository query by status). Calling the rule from `ReservationService.book` and a service-level test (cancelled reservation not counted, no reservation created) follow after #35 (SRR-7) is merged, because `book` is introduced there.
+- **Red:** commit [1cfecc5](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/1cfecc5543cb889c4c2c96fab29a01ead28d8e27), tag `tdd/SRR-31-red-1`, failure output: [CI run 49883138553](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49883138553) and [`docs/tdd/SRR-31-red-1.txt`](tdd/SRR-31-red-1.txt). Compilable skeleton before it: [9f71a48](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9f71a4822847e414fa3c2c52c27ac9f7018c07a3) ([CI run 49883054833](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49883054833), green).
+- **Why the failure shows missing behavior:** the build compiled; the three accepted cases passed and the two rejection cases failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.`, because the rule was empty.
+- **Green:** commit [d5fe32e](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/d5fe32e6799c600681ce6be9d8ddc1e2e6ba3c16), passing output [CI run 49883521521](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49883521521) — the rule reads the request time from the clock and rejects the request if any active reservation ends after it.
+- **Refactor:** commit [73e470a](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/73e470aefd00c0519f7cea6321d05afaf8dca85c), [CI run 49883883518](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49883883518) green — the request time is named `requestTime`, the boundary is a private method `hasNotEnded` (a reservation that ends exactly at the request time has ended), and the message names SR-21. Tests unchanged.
+- **Numbering:** cycles 6–9 are SRR-16 (#27), SRR-18 (#29), SRR-15 (#33) and SRR-7 (#35), which are still in the merge queue; this cycle takes number 10.
+
