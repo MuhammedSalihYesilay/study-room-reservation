@@ -31,6 +31,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 2 | Batuhan Tunç | SRR-8 | `ReservationMaxDurationTest` (exactly 4 hours, longer than 4 hours) | `tdd/SRR-8-red-1` | Green, refactored |
 | 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
 | 4 | İbrahim Özel | SRR-10 | `ReservationPersistenceTest` (save and read back from the H2 test database) | `tdd/SRR-10-red-1` | Green, no refactor needed |
+| 5 | Batuhan Tunç | SRR-14 | `ReservationMinDurationTest` (exactly 1 hour, shorter than 1 hour) | `tdd/SRR-14-red-1` | Green, refactored |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -74,3 +75,13 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Why the failure shows missing behavior:** the build compiled and the row was saved and read back, but all five assertions failed (`expected: <1> but was: <null>` and so on), because the entity did not store the reservation's values yet.
 - **Green:** commit [0981041](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0981041966ed022109dcf6b068842b5809ff913f), passing output [CI run 47823535677](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/47823535677) — the constructor fills the columns from the domain `Reservation` and marks a new reservation `ACTIVE`.
 - **Refactor:** none needed; the Green change is five assignments in one constructor. Two corrections were made before the Red commit: the status is stored as text (`EnumType.STRING`) because H2 in PostgreSQL mode rejected the default `TINYINT` column, and the test is named `*Test` (not `*IT`) because the build has no failsafe plugin, so an `*IT` class would not run in CI.
+
+### Cycle 5 — Reject a reservation shorter than 1 hour
+
+- **Developer(s):** Batuhan Tunç
+- **Requirement / Jira ID:** SRR-14, SR-4 (client feedback 2026-12-03, §4)
+- **Test description:** `edu.mcbu.srr.domain.ReservationMinDurationTest` — 10:00–11:00 (exactly 1 hour) creates a `Reservation`; 10:00–10:30 throws `IllegalArgumentException`, so no reservation is created.
+- **Red:** commit [de94e6c](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/de94e6c156a1a7113a4f3fed31dcccfdf6691d4c), tag `tdd/SRR-14-red-1`, failure output: [CI run 48604193515](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48604193515) and `docs/tdd/SRR-14-red-1.txt` (commit [df8ab6c](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/df8ab6ccdd23e7ae3ef5926f97447ece76ebdbfe))
+- **Why the failure shows missing behavior:** the build compiled; the 1-hour test passed and the 30-minute test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` The class accepted any positive length up to 4 hours because the minimum rule did not exist yet.
+- **Green:** commit [500aba2](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/500aba2a28aca717951aafc5d4091b6dd4af0536) — new private check `requireMinDuration`, called from the constructor after `requireMaxDuration`. All tests pass.
+- **Refactor:** commit [0801edb](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0801edb1ddb75d3b1f2ae69603d1511684ae2785) — the limit is named `MIN_DURATION` next to `MAX_DURATION` and the error message uses it. Tests unchanged.
