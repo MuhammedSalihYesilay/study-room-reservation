@@ -1,0 +1,31 @@
+Commit: 10eb966afde57e232d6b5fa3162d50c7d84f8d91 (tag tdd/SRR-10-red-1)
+Branch: feature/SRR-10-persist-reservations
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/47823307869
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/47823307869/job/146643089215
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps, stack frames and repeated suppressed lines removed):
+
+[INFO]  T E S T S
+[INFO] Running edu.mcbu.srr.domain.ReservationStartBeforeEndTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.094 s -- in edu.mcbu.srr.domain.ReservationStartBeforeEndTest
+[INFO] Running edu.mcbu.srr.domain.ReservationMaxDurationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in edu.mcbu.srr.domain.ReservationMaxDurationTest
+[INFO] Running edu.mcbu.srr.StudyRoomReservationApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.904 s -- in edu.mcbu.srr.StudyRoomReservationApplicationTests
+[INFO] Running edu.mcbu.srr.infrastructure.ReservationPersistenceTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.576 s <<< FAILURE! -- in edu.mcbu.srr.infrastructure.ReservationPersistenceTest
+[ERROR] edu.mcbu.srr.infrastructure.ReservationPersistenceTest.savedReservationIsReadBackUnchanged -- Time elapsed: 0.231 s <<< FAILURE!
+	org.opentest4j.AssertionFailedError: resource ==> expected: <1> but was: <null>
+	org.opentest4j.AssertionFailedError: user ==> expected: <7> but was: <null>
+	org.opentest4j.AssertionFailedError: start ==> expected: <2026-12-10T10:00> but was: <null>
+	org.opentest4j.AssertionFailedError: end ==> expected: <2026-12-10T11:00> but was: <null>
+	org.opentest4j.AssertionFailedError: status ==> expected: <ACTIVE> but was: <null>
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  14.084 s
+[INFO] Finished at: 2026-12-07T12:45:36Z
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project study-room-reservation: There are test failures.
+
+Why this is a valid Red: the code compiles (entity and repository skeleton from commit b3cf428),
+the row is saved and read back from the H2 test database, and the test fails on assertions because
+the skeleton does not fill the resource, user, start, end and status columns yet.
