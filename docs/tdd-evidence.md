@@ -32,6 +32,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
 | 4 | İbrahim Özel | SRR-10 | `ReservationPersistenceTest` (save and read back from the H2 test database) | `tdd/SRR-10-red-1` | Green, no refactor needed |
 | 5 | Batuhan Tunç | SRR-14 | `ReservationMinDurationTest` (exactly 1 hour, shorter than 1 hour) | `tdd/SRR-14-red-1` | Green, refactored |
+| 6 | İbrahim Özel | SRR-16 | `ResourceAccessRuleTest` (student and laboratory rejected; student and study room, academic staff and administrator and laboratory allowed) | `tdd/SRR-16-red-1` | Green, no refactor needed |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -85,3 +86,16 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Why the failure shows missing behavior:** the build compiled; the 1-hour test passed and the 30-minute test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` The class accepted any positive length up to 4 hours because the minimum rule did not exist yet.
 - **Green:** commit [500aba2](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/500aba2a28aca717951aafc5d4091b6dd4af0536) — new private check `requireMinDuration`, called from the constructor after `requireMaxDuration`. All tests pass.
 - **Refactor:** commit [0801edb](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0801edb1ddb75d3b1f2ae69603d1511684ae2785) — the limit is named `MIN_DURATION` next to `MAX_DURATION` and the error message uses it. Tests unchanged.
+
+### Cycle 6 — Restrict laboratories to academic staff and the administrator
+
+- **Developer(s):** İbrahim Özel
+- **Requirement / Jira ID:** SRR-16, SR-10 v2 (client feedback 2026-12-03, Q4 and Q5; 2026-12-08, Q13: the administrator may also reserve laboratories, see #25)
+- **Test description:** `edu.mcbu.srr.domain.ResourceAccessRuleTest` — a student's request for a laboratory throws `IllegalArgumentException`; a student and a study room, academic staff and a laboratory, and the administrator and a laboratory are allowed.
+- **Design note:** the roles (`Role`: student, academic staff, administrator) and resource types (`ResourceType`: study room, laboratory) come from the class diagram. The check is a separate domain rule, `ResourceAccessRule.requireAllowed(role, type)`, called before a `Reservation` is created (order in FS-1, SRR-26), so a rejected request never creates a reservation. `Reservation` itself is unchanged and does not know the user or the resource yet; SRR-19 (administrator reservations) uses the same `Role.ADMINISTRATOR`.
+- **Preparation:** commit [9307e2e](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9307e2e18a0b0708868fc331690f68d784729f10) added `Role`, `ResourceType` and an empty `ResourceAccessRule`, so that the Red test compiles.
+- **Red:** commit [9b0c6be](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9b0c6be9f615b40fa76a4f54ad7f9b69583d209e), tag `tdd/SRR-16-red-1`, failure output: [CI run 48608916937](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48608916937) and `docs/tdd/SRR-16-red-1.txt`
+- **Why the failure shows missing behavior:** the build compiled; the three "allowed" tests passed and the student-laboratory test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.`, because the rule did not exist yet.
+- **Green:** commit [601a20f](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/601a20f051c989566be12f6ca0b261a5014344f1), passing output [CI run 48609065035](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48609065035) — `requireAllowed` rejects a student and a laboratory.
+- **Refactor:** none needed; the Green change is a single condition.
+- **Numbering:** cycle 4 is SRR-10 (#22) and cycle 5 is SRR-14 (#24); both were merged before this cycle.
