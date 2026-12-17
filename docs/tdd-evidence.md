@@ -30,6 +30,8 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 1 | Şekip Yaman Arslan | SRR-9 | `ReservationStartBeforeEndTest` (start = end, start > end) | `tdd/SRR-9-red-1` | Green, refactored; PR [#11](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/11) |
 | 2 | Batuhan Tunç | SRR-8 | `ReservationMaxDurationTest` (exactly 4 hours, longer than 4 hours) | `tdd/SRR-8-red-1` | Green, refactored |
 | 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
+| 4 | İbrahim Özel | SRR-10 | `ReservationPersistenceTest` (save and read back from the H2 test database) | `tdd/SRR-10-red-1` | Green, no refactor needed |
+| 5 | Batuhan Tunç | SRR-14 | `ReservationMinDurationTest` (exactly 1 hour, shorter than 1 hour) | `tdd/SRR-14-red-1` | Green, refactored |
 | 6 | İbrahim Özel | SRR-16 | `ResourceAccessRuleTest` (student and laboratory rejected; student and study room, academic staff and administrator and laboratory allowed) | `tdd/SRR-16-red-1` | Green, no refactor needed |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
@@ -63,6 +65,28 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Green:** [6a61be4](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/6a61be47e76087905a778bb06b5f3b4c794f5e74). Local `mvnw.cmd -B verify` passed with eight tests and zero failures.
 - **Refactor:** The Green implementation already follows the constructor's existing private-check pattern.
 
+### Cycle 4 — Store a reservation and read it back from the database
+
+- **Developer(s):** İbrahim Özel
+- **Requirement / Jira ID:** SRR-10 (backlog: "Given a valid reservation, when it is saved, then it can be read back from the database with the same resource, user, start, end and status"; integration test runs in CI with the H2 test profile)
+- **Test description:** `edu.mcbu.srr.infrastructure.ReservationPersistenceTest` (`@DataJpaTest`, `test` profile) — a `Reservation` from 10:00 to 11:00 for resource 1 and user 7 is saved through `ReservationJpaRepository`, the persistence context is cleared, and the row read back has the same resource, user, start, end and status `ACTIVE`.
+- **Design note:** `Resource` and `User` do not exist in the domain yet, so the row stores them as ids (`resourceId`, `ownerId`). The domain `Reservation` is unchanged and stays free of framework dependencies; the JPA mapping is in `edu.mcbu.srr.infrastructure.ReservationEntity`. When `Resource` and `User` are added (e.g. SRR-16, SRR-21), the id columns can become real associations.
+- **Preparation:** commit [b3cf428](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/b3cf428) added `ReservationStatus`, an empty `ReservationEntity` (columns declared, constructor does not fill them) and `ReservationJpaRepository`, so that the Red test compiles.
+- **Red:** commit [10eb966](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/10eb966afde57e232d6b5fa3162d50c7d84f8d91), tag `tdd/SRR-10-red-1`, failure output: [CI run 47823307869](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/47823307869) and `docs/tdd/SRR-10-red-1.txt`
+- **Why the failure shows missing behavior:** the build compiled and the row was saved and read back, but all five assertions failed (`expected: <1> but was: <null>` and so on), because the entity did not store the reservation's values yet.
+- **Green:** commit [0981041](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0981041966ed022109dcf6b068842b5809ff913f), passing output [CI run 47823535677](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/47823535677) — the constructor fills the columns from the domain `Reservation` and marks a new reservation `ACTIVE`.
+- **Refactor:** none needed; the Green change is five assignments in one constructor. Two corrections were made before the Red commit: the status is stored as text (`EnumType.STRING`) because H2 in PostgreSQL mode rejected the default `TINYINT` column, and the test is named `*Test` (not `*IT`) because the build has no failsafe plugin, so an `*IT` class would not run in CI.
+
+### Cycle 5 — Reject a reservation shorter than 1 hour
+
+- **Developer(s):** Batuhan Tunç
+- **Requirement / Jira ID:** SRR-14, SR-4 (client feedback 2026-12-03, §4)
+- **Test description:** `edu.mcbu.srr.domain.ReservationMinDurationTest` — 10:00–11:00 (exactly 1 hour) creates a `Reservation`; 10:00–10:30 throws `IllegalArgumentException`, so no reservation is created.
+- **Red:** commit [de94e6c](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/de94e6c156a1a7113a4f3fed31dcccfdf6691d4c), tag `tdd/SRR-14-red-1`, failure output: [CI run 48604193515](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48604193515) and `docs/tdd/SRR-14-red-1.txt` (commit [df8ab6c](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/df8ab6ccdd23e7ae3ef5926f97447ece76ebdbfe))
+- **Why the failure shows missing behavior:** the build compiled; the 1-hour test passed and the 30-minute test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` The class accepted any positive length up to 4 hours because the minimum rule did not exist yet.
+- **Green:** commit [500aba2](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/500aba2a28aca717951aafc5d4091b6dd4af0536) — new private check `requireMinDuration`, called from the constructor after `requireMaxDuration`. All tests pass.
+- **Refactor:** commit [0801edb](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0801edb1ddb75d3b1f2ae69603d1511684ae2785) — the limit is named `MIN_DURATION` next to `MAX_DURATION` and the error message uses it. Tests unchanged.
+
 ### Cycle 6 — Restrict laboratories to academic staff and the administrator
 
 - **Developer(s):** İbrahim Özel
@@ -74,4 +98,4 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Why the failure shows missing behavior:** the build compiled; the three "allowed" tests passed and the student-laboratory test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.`, because the rule did not exist yet.
 - **Green:** commit [601a20f](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/601a20f051c989566be12f6ca0b261a5014344f1), passing output [CI run 48609065035](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48609065035) — `requireAllowed` rejects a student and a laboratory.
 - **Refactor:** none needed; the Green change is a single condition.
-- **Numbering:** cycle 4 is SRR-10 (#22) and cycle 5 is planned for SRR-14 (#24) after the merge order #22 → #24.
+- **Numbering:** cycle 4 is SRR-10 (#22) and cycle 5 is SRR-14 (#24); both were merged before this cycle.
