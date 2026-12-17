@@ -1,0 +1,19 @@
+Commit: 9cdc1c671cd7b3d32391dcf6a3b216003401e2e1 (tag tdd/SRR-18-red-1)
+Branch: feature/SRR-18-half-hour-slots
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48671039537
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48671039537/job/149596829134
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR] Failures: 
+[ERROR]   ReservationHalfHourSlotTest.rejectsEndOffTheSlotGrid:40 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ReservationHalfHourSlotTest.rejectsEndWithSecondsPastTheSlot:47 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ReservationHalfHourSlotTest.rejectsStartAndEndOffTheSlotGrid:26 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ReservationHalfHourSlotTest.rejectsStartOffTheSlotGrid:33 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 19, Failures: 4, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-10T23:18:36Z
+
+Why this is a valid Red: the code compiles (the test only uses the existing Reservation
+constructor). The two "accepted" tests (11:00-12:30, 11:30-12:30) pass and the four
+"rejected" tests fail on assertions, because the half-hour slot rule did not exist yet.
