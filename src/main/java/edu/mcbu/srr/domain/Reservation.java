@@ -18,6 +18,9 @@ public class Reservation {
     /** SRR-8 / SR-3: maximum length of a single reservation (client interview 2026-11-25, section 3.2). */
     static final Duration MAX_DURATION = Duration.ofHours(4);
 
+    /** SRR-14 / SR-4: minimum length of a single reservation (client feedback 2026-12-03, section 4). */
+    static final Duration MIN_DURATION = Duration.ofHours(1);
+
     private static final LocalTime OPENING_TIME = LocalTime.of(8, 0);
     private static final LocalTime CLOSING_TIME = LocalTime.of(23, 0);
 
@@ -28,6 +31,7 @@ public class Reservation {
         requireStartBeforeEnd(start, end);
         requireWithinOpeningHours(start, end);
         requireMaxDuration(start, end);
+        requireMinDuration(start, end);
         this.start = start;
         this.end = end;
     }
@@ -45,6 +49,14 @@ public class Reservation {
         if (Duration.between(start, end).compareTo(MAX_DURATION) > 0) {
             throw new IllegalArgumentException("Reservation from " + start + " to " + end
                     + " is longer than the maximum of " + MAX_DURATION.toHours() + " hours");
+        }
+    }
+
+    /** SRR-14: a reservation cannot be shorter than 1 hour. */
+    private static void requireMinDuration(LocalDateTime start, LocalDateTime end) {
+        if (Duration.between(start, end).compareTo(MIN_DURATION) < 0) {
+            throw new IllegalArgumentException("Reservation from " + start + " to " + end
+                    + " is shorter than the minimum of " + MIN_DURATION.toHours() + " hour");
         }
     }
 
