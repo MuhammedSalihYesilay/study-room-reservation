@@ -1,0 +1,10 @@
+SRR-7 cycle 9: Red
+Commit: 2990b1c332d0467caf6c4593efe3d436a3aa7437
+Tag: tdd/SRR-7-red-1
+Command: ./mvnw -B verify
+GitHub Actions: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49647984755
+
+CI output:
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ReservationOverlapTest.rejectsOverlapAndPreservesTheExistingReservation:44 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0

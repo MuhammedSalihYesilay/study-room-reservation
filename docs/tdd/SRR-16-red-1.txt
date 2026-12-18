@@ -1,0 +1,19 @@
+Commit: 9b0c6be9f615b40fa76a4f54ad7f9b69583d209e (tag tdd/SRR-16-red-1)
+Branch: feature/SRR-16-lab-access
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48608916937
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48608916937/job/149375551352
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps and stack frames removed):
+
+[INFO] Running edu.mcbu.srr.domain.ResourceAccessRuleTest
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.059 s <<< FAILURE! -- in edu.mcbu.srr.domain.ResourceAccessRuleTest
+[ERROR] edu.mcbu.srr.domain.ResourceAccessRuleTest.studentCannotReserveLaboratory -- Time elapsed: 0.019 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-10T17:50:20Z
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project study-room-reservation: There are test failures.
+
+Why this is a valid Red: the code compiles (Role, ResourceType and an empty ResourceAccessRule from
+commit 9307e2e). The three "allowed" tests pass and the student-laboratory test fails on an assertion,
+because the access rule did not exist yet.

@@ -1,0 +1,7 @@
+SRR-7 cycle 9: Green
+Command: .\mvnw.cmd -B verify
+Includes the three regression tests added after Green.
+
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.949 s -- in edu.mcbu.srr.application.ReservationOverlapTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

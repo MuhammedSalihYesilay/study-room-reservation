@@ -32,7 +32,12 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
 | 4 | İbrahim Özel | SRR-10 | `ReservationPersistenceTest` (save and read back from the H2 test database) | `tdd/SRR-10-red-1` | Green, no refactor needed |
 | 5 | Batuhan Tunç | SRR-14 | `ReservationMinDurationTest` (exactly 1 hour, shorter than 1 hour) | `tdd/SRR-14-red-1` | Green, refactored |
+| 6 | İbrahim Özel | SRR-16 | `ResourceAccessRuleTest` (student and laboratory rejected; student and study room, academic staff and administrator and laboratory allowed) | `tdd/SRR-16-red-1` | Green, no refactor needed |
+| 7 | Şekip Yaman Arslan | SRR-18 | `ReservationHalfHourSlotTest` (start or end off the 30-minute grid, full/half hour accepted) | `tdd/SRR-18-red-1` | Green, refactored; PR [#29](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/29) |
+| 8 | Muhammed Salih Yeşilay | SRR-15 | `BookingWindowRuleTest` (start in the past, more than 7 days ahead, one day and exactly 7 days ahead accepted) | `tdd/SRR-15-red-1` | Green, refactored; PR [#33](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/33) |
+| 9 | Umut Şahin (driver), İbrahim Özel (pair review) | SRR-7 | `ReservationOverlapTest` | `tdd/SRR-7-red-1` | Red verified in CI, Green verified locally, pair review completed |
 | 10 | Şekip Yaman Arslan | SRR-31 | `ActiveReservationLimitRuleTest` (reservation still running, later reservation, ended, ends exactly at the request time, none) | `tdd/SRR-31-red-1` | Green, refactored; PR pending |
+| 11 | Muhammed Salih Yeşilay | SRR-11 | `ReservationApiTest` (201 with id, missing field, longer than 4 hours, overlap, start outside the booking window) | `tdd/SRR-11-red-1`, `tdd/SRR-11-red-2` | Green locally, no refactor needed |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -87,6 +92,52 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Green:** commit [500aba2](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/500aba2a28aca717951aafc5d4091b6dd4af0536) — new private check `requireMinDuration`, called from the constructor after `requireMaxDuration`. All tests pass.
 - **Refactor:** commit [0801edb](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0801edb1ddb75d3b1f2ae69603d1511684ae2785) — the limit is named `MIN_DURATION` next to `MAX_DURATION` and the error message uses it. Tests unchanged.
 
+### Cycle 6 — Restrict laboratories to academic staff and the administrator
+
+- **Developer(s):** İbrahim Özel
+- **Requirement / Jira ID:** SRR-16, SR-10 v2 (client feedback 2026-12-03, Q4 and Q5; 2026-12-08, Q13: the administrator may also reserve laboratories, see #25)
+- **Test description:** `edu.mcbu.srr.domain.ResourceAccessRuleTest` — a student's request for a laboratory throws `IllegalArgumentException`; a student and a study room, academic staff and a laboratory, and the administrator and a laboratory are allowed.
+- **Design note:** the roles (`Role`: student, academic staff, administrator) and resource types (`ResourceType`: study room, laboratory) come from the class diagram. The check is a separate domain rule, `ResourceAccessRule.requireAllowed(role, type)`, called before a `Reservation` is created (order in FS-1, SRR-26), so a rejected request never creates a reservation. `Reservation` itself is unchanged and does not know the user or the resource yet; SRR-19 (administrator reservations) uses the same `Role.ADMINISTRATOR`.
+- **Preparation:** commit [9307e2e](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9307e2e18a0b0708868fc331690f68d784729f10) added `Role`, `ResourceType` and an empty `ResourceAccessRule`, so that the Red test compiles.
+- **Red:** commit [9b0c6be](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9b0c6be9f615b40fa76a4f54ad7f9b69583d209e), tag `tdd/SRR-16-red-1`, failure output: [CI run 48608916937](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48608916937) and `docs/tdd/SRR-16-red-1.txt`
+- **Why the failure shows missing behavior:** the build compiled; the three "allowed" tests passed and the student-laboratory test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.`, because the rule did not exist yet.
+- **Green:** commit [601a20f](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/601a20f051c989566be12f6ca0b261a5014344f1), passing output [CI run 48609065035](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48609065035) — `requireAllowed` rejects a student and a laboratory.
+- **Refactor:** none needed; the Green change is a single condition.
+- **Numbering:** cycle 4 is SRR-10 (#22) and cycle 5 is SRR-14 (#24); both were merged before this cycle.
+
+### Cycle 7 — Reject a start or end that is not on a full or half hour
+
+- **Developer(s):** Şekip Yaman Arslan
+- **Requirement / Jira ID:** SRR-18, SR-18 (client review of the requirements table, 2026-12-03, CR-1203)
+- **Test description:** `edu.mcbu.srr.domain.ReservationHalfHourSlotTest` — 11:17–12:17 (both off the grid), 11:15–12:30 (start off the grid), 11:00–12:15 (end off the grid) and 11:00–12:00:30 (end 30 seconds past the half hour) throw `IllegalArgumentException`, so no reservation is created; 11:00–12:30 and 11:30–12:30 are accepted. Every example is 1–4 hours long and inside 08:00–23:00, so only the slot rule can reject it.
+- **Red:** commit [9cdc1c6](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9cdc1c671cd7b3d32391dcf6a3b216003401e2e1), tag `tdd/SRR-18-red-1`, failure output: [CI run 48671039537](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48671039537) and [`docs/tdd/SRR-18-red-1.txt`](tdd/SRR-18-red-1.txt)
+- **Why the failure shows missing behavior:** the build compiled; the two accepted cases passed and the four rejected cases failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.`, because `Reservation` accepted any minute.
+- **Green:** commit [b19b6f1](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/b19b6f18468b0855e4cc34189b0ce54836d19a9d), passing output [CI run 48671365358](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48671365358) — new private check `requireHalfHourSlots`, called from the constructor after `requireMaxDuration` (same structure as SRR-6/8/9); after the update from main it runs after `requireMinDuration` (SRR-14).
+- **Refactor:** commit [df05b7b](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/df05b7b986dc3b0d2810f46190a2938fcc6a51b7) — the slot length is named `SLOT_LENGTH` (30 minutes) next to `MAX_DURATION`, and the repeated minute/second/nanosecond checks moved into one helper, `isOnSlotBoundary`. Tests unchanged.
+- **Numbering:** cycles 4–6 are SRR-10 (#22), SRR-14 (#24) and SRR-16 (#27); all three were merged before this cycle. This cycle is number 7.
+
+### Cycle 8 — Booking window (SR-5)
+
+- **Developer(s):** Muhammed Salih Yeşilay
+- **Requirement / Jira ID:** SRR-15, SR-5 (client feedback 2026-12-03, CF-1203 §4 "Can a reservation start in the past? No"; 7-day boundary CR-1203)
+- **Test description:** `edu.mcbu.srr.domain.BookingWindowRuleTest` — the request time is fixed at 15 December 2026 10:00 (Europe/Istanbul) with `Clock.fixed`. A start at 15 Dec 09:00 (in the past) and at 22 Dec 10:30 (more than 7 days ahead) throws `IllegalArgumentException`; a start at 16 Dec 10:00 and at 22 Dec 10:00 (exactly 7 days) is allowed.
+- **Design note:** the check is a separate domain rule, `BookingWindowRule.requireWithinBookingWindow(start)`, in the same style as `ResourceAccessRule` (SRR-16). It is called before a `Reservation` is created, so a rejected request never creates a reservation. The time of the request comes from a `java.time.Clock` given to the constructor, so tests do not depend on the real time. `Reservation` is unchanged, to avoid conflicts with the open PRs.
+- **Red:** commit [e2c7485](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/e2c74858700b040aaf03cffa8e93a66af7711507), tag `tdd/SRR-15-red-1`, failure output: [CI run 49484428135](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49484428135) and `docs/tdd/SRR-15-red-1.txt`
+- **Why the failure shows missing behavior:** the build compiled (the Red commit contains `BookingWindowRule` with an empty `requireWithinBookingWindow`); the two "allowed" tests passed and the two rejection tests failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.`, because the rule did not exist yet.
+- **Green:** commit [a696bfe](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/a696bfe25c07a441c2da5f3f91f7e7f2ad80cd48) — `requireWithinBookingWindow` reads the current time from the clock and rejects a start before it or after it plus 7 days. Local `mvnw.cmd -B verify`: 18 tests, 0 failures.
+- **Refactor:** commit [22d9e89](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/22d9e8957d203c24cb83222df4cdd8d9c7a50122) — the limit is named `MAX_DAYS_AHEAD` and the two checks moved into private methods `requireNotInPast` and `requireNotTooFarAhead`, the same private-check style as `Reservation`. Tests unchanged; local `mvnw.cmd -B verify`: 18 tests, 0 failures.
+
+### Cycle 9 — Reject overlapping reservations for the same room
+
+- **Developer(s):** Umut Şahin (driver), İbrahim Özel (pair review).
+- **Requirement / Jira ID:** SRR-7. Active reservations for the same room cannot overlap. Adjacent slots and slots released by cancellation are available.
+- **Test description:** `ReservationOverlapTest` exercises the booking service and H2 persistence. The Red test expects a conflicting request to fail without changing the existing reservation. The three additional Green scenarios protect against rejecting adjacent, cancelled-slot, or different-room bookings. They also pass against the Red skeleton, where only the overlap assertion fails.
+- **Preparation:** `dc1ce4c` introduced the service skeleton so the Red test could compile and exercise the booking path.
+- **Red:** [2990b1c](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/2990b1c332d0467caf6c4593efe3d436a3aa7437), tag `tdd/SRR-7-red-1`, [CI run](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49647984755), [failure output](tdd/SRR-7-red-1.txt).
+- **Why the failure shows missing behavior:** CI ran 15 tests and reported one assertion failure and zero errors. The booking service accepted the overlapping request instead of throwing `IllegalArgumentException`.
+- **Green:** `30f2ade` filters by room and active status and checks `OverlapRule` before saving a request. [Passing Maven output](tdd/SRR-7-green.txt).
+- **Refactor and follow-up:** The rule stays in a separate domain class. Commit `9bdda32` adds three regression tests after Green for reverse adjacency, a surrounding interval, and an identical interval. All passed on their first run.
+
 ### Cycle 10 — One active reservation per user (SR-21)
 
 - **Developer(s):** Şekip Yaman Arslan
@@ -99,3 +150,15 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Refactor:** commit [73e470a](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/73e470aefd00c0519f7cea6321d05afaf8dca85c), [CI run 49883883518](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49883883518) green — the request time is named `requestTime`, the boundary is a private method `hasNotEnded` (a reservation that ends exactly at the request time has ended), and the message names SR-21. Tests unchanged.
 - **Numbering:** cycles 6–9 are SRR-16 (#27), SRR-18 (#29), SRR-15 (#33) and SRR-7 (#35), which are still in the merge queue; this cycle takes number 10.
 
+### Cycle 11 — Reservation API endpoint (POST /api/reservations)
+
+- **Developer(s):** Muhammed Salih Yeşilay
+- **Requirement / Jira ID:** SRR-11 (reservation API through `ReservationService.book`); the second step connects SR-5 (SRR-15, `BookingWindowRule`) to the booking flow.
+- **Test description:** `edu.mcbu.srr.api.ReservationApiTest` (`@SpringBootTest`, MockMvc, `test` profile) — a valid request returns 201 with an id; a missing `resourceId`, a request longer than 4 hours and an overlapping request for the same room return 400 with a JSON message. Red 2 adds: a request that starts yesterday and a request that starts more than 7 days ahead return 400, and no row is stored. Dates are computed from tomorrow in Europe/Istanbul.
+- **Red 1:** commit [087a436](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/087a4362425bb26f005067f64f8aa673bc8776fb), tag `tdd/SRR-11-red-1`, failure output [`docs/tdd/SRR-11-red-1.txt`](tdd/SRR-11-red-1.txt) — 4 tests, 4 failures, 0 errors: the endpoint did not exist, so every request returned 404 instead of 201 or 400.
+- **Red 2:** commit [d76703c](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/d76703c47adc5a0cdc1258d2c1c9965d0a61402e), tag `tdd/SRR-11-red-2`, failure output [`docs/tdd/SRR-11-red-2.txt`](tdd/SRR-11-red-2.txt) — 43 tests, 1 failure, 0 errors: `Status expected:<400> but was:<201>`.
+- **Why the failure shows missing behavior:** both builds compiled and the tests failed on assertions. In Red 1 the endpoint was missing; in Red 2 `book` did not call `BookingWindowRule`, so a reservation starting yesterday was created and stored.
+- **Green 1:** commit [ea28331](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/ea28331e8a0703459e82ec51663a1844c85c38ee) — `ReservationController`, `ApiExceptionHandler` (400 with a JSON body) and `ClockConfig` (Europe/Istanbul `Clock` bean).
+- **Green 2:** commit [68eb5b2](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/68eb5b26842fa35c66235127a7df7f88951bb8af) — `ReservationService` takes the `Clock` bean and calls `BookingWindowRule.requireWithinBookingWindow(start)` before a `Reservation` is created and saved, so a rejected request stores nothing. The overlap check and saving are unchanged. `ReservationOverlapTest` gets a fixed clock (17 December 2026 08:00, Istanbul) so its fixed dates stay inside the booking window; its test cases are unchanged. Local `./mvnw -B verify`: 43 tests, 0 failures, 0 errors.
+- **Refactor:** none needed; the Green 2 change is one constructor parameter and one rule call, in the same style as the `OverlapRule` call.
+- **Numbering:** cycle 10 (Şekip Yaman Arslan, #36) is recorded in its own PR, so its row is left out here.
