@@ -31,6 +31,10 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 2 | Batuhan Tunç | SRR-8 | `ReservationMaxDurationTest` (exactly 4 hours, longer than 4 hours) | `tdd/SRR-8-red-1` | Green, refactored |
 | 3 | Umut Şahin | SRR-6 | `ReservationOpeningHoursTest` | `tdd/SRR-6-red-1` | Green locally; PR [#18](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/18) |
 | 4 | İbrahim Özel | SRR-10 | `ReservationPersistenceTest` (save and read back from the H2 test database) | `tdd/SRR-10-red-1` | Green, no refactor needed |
+| 5 | Batuhan Tunç | SRR-14 | `ReservationMinDurationTest` (exactly 1 hour, shorter than 1 hour) | `tdd/SRR-14-red-1` | Green, refactored |
+| 6 | İbrahim Özel | SRR-16 | `ResourceAccessRuleTest` (student and laboratory rejected; student and study room, academic staff and administrator and laboratory allowed) | `tdd/SRR-16-red-1` | Green, no refactor needed |
+| 7 | Şekip Yaman Arslan | SRR-18 | `ReservationHalfHourSlotTest` (start or end off the 30-minute grid, full/half hour accepted) | `tdd/SRR-18-red-1` | Green, refactored; PR [#29](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/29) |
+| 8 | Muhammed Salih Yeşilay | SRR-15 | `BookingWindowRuleTest` (start in the past, more than 7 days ahead, one day and exactly 7 days ahead accepted) | `tdd/SRR-15-red-1` | Green, refactored; PR [#33](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/33) |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -74,6 +78,40 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Why the failure shows missing behavior:** the build compiled and the row was saved and read back, but all five assertions failed (`expected: <1> but was: <null>` and so on), because the entity did not store the reservation's values yet.
 - **Green:** commit [0981041](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0981041966ed022109dcf6b068842b5809ff913f), passing output [CI run 47823535677](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/47823535677) — the constructor fills the columns from the domain `Reservation` and marks a new reservation `ACTIVE`.
 - **Refactor:** none needed; the Green change is five assignments in one constructor. Two corrections were made before the Red commit: the status is stored as text (`EnumType.STRING`) because H2 in PostgreSQL mode rejected the default `TINYINT` column, and the test is named `*Test` (not `*IT`) because the build has no failsafe plugin, so an `*IT` class would not run in CI.
+
+### Cycle 5 — Reject a reservation shorter than 1 hour
+
+- **Developer(s):** Batuhan Tunç
+- **Requirement / Jira ID:** SRR-14, SR-4 (client feedback 2026-12-03, §4)
+- **Test description:** `edu.mcbu.srr.domain.ReservationMinDurationTest` — 10:00–11:00 (exactly 1 hour) creates a `Reservation`; 10:00–10:30 throws `IllegalArgumentException`, so no reservation is created.
+- **Red:** commit [de94e6c](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/de94e6c156a1a7113a4f3fed31dcccfdf6691d4c), tag `tdd/SRR-14-red-1`, failure output: [CI run 48604193515](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48604193515) and `docs/tdd/SRR-14-red-1.txt` (commit [df8ab6c](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/df8ab6ccdd23e7ae3ef5926f97447ece76ebdbfe))
+- **Why the failure shows missing behavior:** the build compiled; the 1-hour test passed and the 30-minute test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` The class accepted any positive length up to 4 hours because the minimum rule did not exist yet.
+- **Green:** commit [500aba2](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/500aba2a28aca717951aafc5d4091b6dd4af0536) — new private check `requireMinDuration`, called from the constructor after `requireMaxDuration`. All tests pass.
+- **Refactor:** commit [0801edb](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/0801edb1ddb75d3b1f2ae69603d1511684ae2785) — the limit is named `MIN_DURATION` next to `MAX_DURATION` and the error message uses it. Tests unchanged.
+
+### Cycle 6 — Restrict laboratories to academic staff and the administrator
+
+- **Developer(s):** İbrahim Özel
+- **Requirement / Jira ID:** SRR-16, SR-10 v2 (client feedback 2026-12-03, Q4 and Q5; 2026-12-08, Q13: the administrator may also reserve laboratories, see #25)
+- **Test description:** `edu.mcbu.srr.domain.ResourceAccessRuleTest` — a student's request for a laboratory throws `IllegalArgumentException`; a student and a study room, academic staff and a laboratory, and the administrator and a laboratory are allowed.
+- **Design note:** the roles (`Role`: student, academic staff, administrator) and resource types (`ResourceType`: study room, laboratory) come from the class diagram. The check is a separate domain rule, `ResourceAccessRule.requireAllowed(role, type)`, called before a `Reservation` is created (order in FS-1, SRR-26), so a rejected request never creates a reservation. `Reservation` itself is unchanged and does not know the user or the resource yet; SRR-19 (administrator reservations) uses the same `Role.ADMINISTRATOR`.
+- **Preparation:** commit [9307e2e](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9307e2e18a0b0708868fc331690f68d784729f10) added `Role`, `ResourceType` and an empty `ResourceAccessRule`, so that the Red test compiles.
+- **Red:** commit [9b0c6be](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9b0c6be9f615b40fa76a4f54ad7f9b69583d209e), tag `tdd/SRR-16-red-1`, failure output: [CI run 48608916937](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48608916937) and `docs/tdd/SRR-16-red-1.txt`
+- **Why the failure shows missing behavior:** the build compiled; the three "allowed" tests passed and the student-laboratory test failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.`, because the rule did not exist yet.
+- **Green:** commit [601a20f](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/601a20f051c989566be12f6ca0b261a5014344f1), passing output [CI run 48609065035](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48609065035) — `requireAllowed` rejects a student and a laboratory.
+- **Refactor:** none needed; the Green change is a single condition.
+- **Numbering:** cycle 4 is SRR-10 (#22) and cycle 5 is SRR-14 (#24); both were merged before this cycle.
+
+### Cycle 7 — Reject a start or end that is not on a full or half hour
+
+- **Developer(s):** Şekip Yaman Arslan
+- **Requirement / Jira ID:** SRR-18, SR-18 (client review of the requirements table, 2026-12-03, CR-1203)
+- **Test description:** `edu.mcbu.srr.domain.ReservationHalfHourSlotTest` — 11:17–12:17 (both off the grid), 11:15–12:30 (start off the grid), 11:00–12:15 (end off the grid) and 11:00–12:00:30 (end 30 seconds past the half hour) throw `IllegalArgumentException`, so no reservation is created; 11:00–12:30 and 11:30–12:30 are accepted. Every example is 1–4 hours long and inside 08:00–23:00, so only the slot rule can reject it.
+- **Red:** commit [9cdc1c6](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/9cdc1c671cd7b3d32391dcf6a3b216003401e2e1), tag `tdd/SRR-18-red-1`, failure output: [CI run 48671039537](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48671039537) and [`docs/tdd/SRR-18-red-1.txt`](tdd/SRR-18-red-1.txt)
+- **Why the failure shows missing behavior:** the build compiled; the two accepted cases passed and the four rejected cases failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.`, because `Reservation` accepted any minute.
+- **Green:** commit [b19b6f1](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/b19b6f18468b0855e4cc34189b0ce54836d19a9d), passing output [CI run 48671365358](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/48671365358) — new private check `requireHalfHourSlots`, called from the constructor after `requireMaxDuration` (same structure as SRR-6/8/9); after the update from main it runs after `requireMinDuration` (SRR-14).
+- **Refactor:** commit [df05b7b](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/df05b7b986dc3b0d2810f46190a2938fcc6a51b7) — the slot length is named `SLOT_LENGTH` (30 minutes) next to `MAX_DURATION`, and the repeated minute/second/nanosecond checks moved into one helper, `isOnSlotBoundary`. Tests unchanged.
+- **Numbering:** cycles 4–6 are SRR-10 (#22), SRR-14 (#24) and SRR-16 (#27); all three were merged before this cycle. This cycle is number 7.
 
 ### Cycle 8 — Booking window (SR-5)
 
