@@ -1,0 +1,20 @@
+Commit: b7e7211cef9e61e489cf73da1f1b17358a4a4b94 (tag tdd/SRR-21-red-1)
+Branch: feature/SRR-21-concurrent-requests
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50349832827
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50349832827/job/155323921108
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0 <<< FAILURE! -- in edu.mcbu.srr.application.ReservationConcurrencyTest
+[ERROR] edu.mcbu.srr.application.ReservationConcurrencyTest.twoSimultaneousRequestsForTheSameSlotCreateOnlyOneReservation <<< FAILURE!
+	org.opentest4j.AssertionFailedError: active reservations stored for the slot ==> expected: <1> but was: <2>
+	org.opentest4j.AssertionFailedError: accepted requests ==> expected: <1> but was: <2>
+	org.opentest4j.AssertionFailedError: rejected requests ==> expected: <1> but was: <0>
+[ERROR] Tests run: 60, Failures: 1, Errors: 0, Skipped: 0
+[INFO] Finished at: 2026-12-18T17:29:44Z
+
+Why this is a valid Red: the code compiles and the new test uses only the existing
+ReservationService.book. It fails on assertions, not on an error: both simultaneous
+requests for the same room and slot were accepted and two active reservations were
+stored, because book reads the active reservations and then saves without making the
+check and the insert atomic. SR-9 behavior is missing.
