@@ -1,0 +1,19 @@
+Commit: 64d2f83c1b1997d04d5d48bd09a2ced94d62cff9 (tag tdd/SRR-31-red-2)
+Branch: feature/SRR-31-one-active-reservation
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50322860407
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50322860407/job/155229973700
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 6.871 s <<< FAILURE! -- in edu.mcbu.srr.application.ReservationActiveLimitTest
+[ERROR] Failures:
+[ERROR]   ReservationActiveLimitTest.rejectsARequestWhileTheUsersReservationIsRunningAndStoresNothing:56 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ReservationActiveLimitTest.rejectsARequestWhileTheUsersReservationIsStillAhead:67 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 53, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-18T15:08:20Z
+
+Why this is a valid Red: the code compiles; the new service test uses only the existing
+ReservationService.book. The three "accepted" tests (reservation ended, cancelled, only
+another user has one) pass, and the two "rejected" tests fail on assertions, because book
+did not call ActiveReservationLimitRule yet, so the second reservation was stored.

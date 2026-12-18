@@ -8,4 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ReservationJpaRepository extends JpaRepository<ReservationEntity, Long> {
 
     List<ReservationEntity> findByResourceIdAndStatus(Long resourceId, ReservationStatus status);
+
+    /** SRR-31 / SR-21: the reservations of one user with the given status. */
+    List<ReservationEntity> findByOwnerIdAndStatus(Long ownerId, ReservationStatus status);
 }
