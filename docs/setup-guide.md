@@ -30,7 +30,25 @@ Tests use the `test` profile with an in-memory H2 database.
 3. Start: `./mvnw spring-boot:run`
 4. Health check: `GET http://localhost:8080/actuator/health` returns `{"status":"UP"}`.
 
-Docker Compose instructions will be added in Sprint 2.
+## Run with Docker Compose (API + PostgreSQL)
+
+Prerequisites: Docker with the Compose plugin (`docker compose version`). JDK and PostgreSQL are not needed on the host.
+
+1. Choose a local database password (synthetic data only; never commit it):
+   ```bash
+   export SRR_DB_PASSWORD=<choose a local password>
+   ```
+   Alternatively, put `SRR_DB_PASSWORD=...` in a local `.env` file next to `compose.yaml` (`.env` is git-ignored).
+2. Build the image and start the stack:
+   ```bash
+   docker compose up -d --build
+   ```
+3. Health check: `curl http://localhost:8080/actuator/health` returns `{"status":"UP",...}` once the application has started (usually within a minute).
+4. Logs: `docker compose logs -f app`. Stop: `docker compose down` (add `-v` to also delete the database volume).
+
+Optional variables: `SRR_DB_USERNAME` (default `srr_user`), `SRR_HTTP_PORT` (default `8080`), `SRR_DDL_AUTO` (default `update` in Compose, because there is no migration tool yet), `SRR_IMAGE` (image name and tag to run; default `study-room-reservation:local`).
+
+The `Docker` GitHub Actions workflow (`.github/workflows/docker.yml`) runs the same steps on every push and pull request and fails if the health check does not report UP.
 
 ## Independent setup attempt
 
