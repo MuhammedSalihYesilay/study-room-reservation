@@ -20,7 +20,7 @@ The structure follows the requirements document chapter of the course textbook (
 
 ## 2. Scope
 
-*To be written.* Product goal (see `README.md`), system boundary, MVP and deferred / out-of-scope features (scope document to be added by SRR-4; until then see section 6 of `docs/meetings/2026-11-25-client-interview.md`).
+*To be written.* Product goal (see `README.md`), system boundary, MVP and deferred / out-of-scope features (see `docs/scope.md`).
 
 ## 3. Stakeholders
 
@@ -67,7 +67,8 @@ Not part of the MVP (decision record `docs/decisions/0001-rest-api-spring-boot.m
 
 - Use case diagram: `docs/srs/use-case-diagram.md`
 - Class diagram (core domain): `docs/srs/class-diagram.md`
-- *Further models (e.g. sequence or state diagram for reservation status) to be added.*
+- Sequence diagrams (create a reservation, cancel own reservation; with failure paths): `docs/srs/sequence-diagrams.md`
+- State diagram (reservation lifecycle): `docs/srs/state-diagram.md`
 
 ## 9. Non-functional requirements and constraints
 
@@ -85,6 +86,7 @@ See `docs/requirements/open-questions.md`. *Summary of assumptions to be written
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-02 | Şekip Yaman Arslan | SRS skeleton (SRR-12) |
+| 0.2 | 2026-12-07 | Şekip Yaman Arslan | SRR-20: section 2 links `docs/scope.md`; section 8: use case and class diagrams updated for requirements table v1; sequence and state diagrams added |
 
 ### 11.2 Requirement changes
 See `docs/change-log.md`.
