@@ -1,0 +1,17 @@
+SRR-11 cycle 11: Red
+Commit: 087a4362425bb26f005067f64f8aa673bc8776fb
+Tag: tdd/SRR-11-red-1
+Command: .\mvnw.cmd -B verify
+
+The build compiled. POST /api/reservations does not exist yet, so every request
+returned 404 and all four tests failed on their status assertion.
+
+Local output:
+[ERROR] Tests run: 4, Failures: 4, Errors: 0, Skipped: 0 <<< FAILURE! -- in edu.mcbu.srr.api.ReservationApiTest
+[ERROR] Failures: 
+[ERROR]   ReservationApiTest.createsReservationAndReturns201WithId:43 Status expected:<201> but was:<404>
+[ERROR]   ReservationApiTest.returns400WhenLongerThanFourHours:61 Status expected:<400> but was:<404>
+[ERROR]   ReservationApiTest.returns400WhenResourceIdIsMissing:54 Status expected:<400> but was:<404>
+[ERROR]   ReservationApiTest.returns400WhenRoomSlotOverlaps:68 Status expected:<201> but was:<404>
+[ERROR] Tests run: 25, Failures: 4, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

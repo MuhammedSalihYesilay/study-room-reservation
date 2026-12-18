@@ -9,10 +9,14 @@ import edu.mcbu.srr.domain.ReservationStatus;
 import edu.mcbu.srr.infrastructure.ReservationEntity;
 import edu.mcbu.srr.infrastructure.ReservationJpaRepository;
 import jakarta.persistence.EntityManager;
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -133,5 +137,16 @@ class ReservationOverlapTest {
         return repository.saveAndFlush(
                 new ReservationEntity(new Reservation(TEN, ELEVEN), ROOM, EXISTING_OWNER))
                 .getId();
+    }
+
+    /** SRR-11: fixed request time (17 Dec 2026 08:00, Istanbul) so the fixed dates stay inside the booking window. */
+    @TestConfiguration
+    static class FixedClockConfig {
+
+        @Bean
+        Clock clock() {
+            ZoneId istanbul = ZoneId.of("Europe/Istanbul");
+            return Clock.fixed(LocalDateTime.of(2026, 12, 17, 8, 0).atZone(istanbul).toInstant(), istanbul);
+        }
     }
 }

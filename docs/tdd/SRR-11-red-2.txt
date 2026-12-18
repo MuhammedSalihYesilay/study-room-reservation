@@ -1,0 +1,17 @@
+SRR-11 cycle 11: Red 2 (booking window through the API)
+Commit: d76703c47adc5a0cdc1258d2c1c9965d0a61402e
+Tag: tdd/SRR-11-red-2
+Command: ./mvnw -B verify (run on the working tree that was then committed as the Red commit)
+
+The build compiled. ReservationService.book did not call BookingWindowRule yet, so
+a request that starts yesterday was created (201) instead of rejected, and the new
+test failed on its status assertion. All other tests passed.
+
+Local output:
+[ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 10.41 s <<< FAILURE! -- in edu.mcbu.srr.api.ReservationApiTest
+[ERROR] edu.mcbu.srr.api.ReservationApiTest.returns400AndStoresNothingWhenStartIsOutsideBookingWindow -- Time elapsed: 1.467 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<400> but was:<201>
+[ERROR] Failures:
+[ERROR]   ReservationApiTest.returns400AndStoresNothingWhenStartIsOutsideBookingWindow:87 Status expected:<400> but was:<201>
+[ERROR] Tests run: 43, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

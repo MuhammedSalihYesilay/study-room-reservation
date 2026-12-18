@@ -36,6 +36,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 7 | Şekip Yaman Arslan | SRR-18 | `ReservationHalfHourSlotTest` (start or end off the 30-minute grid, full/half hour accepted) | `tdd/SRR-18-red-1` | Green, refactored; PR [#29](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/29) |
 | 8 | Muhammed Salih Yeşilay | SRR-15 | `BookingWindowRuleTest` (start in the past, more than 7 days ahead, one day and exactly 7 days ahead accepted) | `tdd/SRR-15-red-1` | Green, refactored; PR [#33](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/33) |
 | 9 | Umut Şahin (driver), İbrahim Özel (pair review) | SRR-7 | `ReservationOverlapTest` | `tdd/SRR-7-red-1` | Red verified in CI, Green verified locally, pair review completed |
+| 11 | Muhammed Salih Yeşilay | SRR-11 | `ReservationApiTest` (201 with id, missing field, longer than 4 hours, overlap, start outside the booking window) | `tdd/SRR-11-red-1`, `tdd/SRR-11-red-2` | Green locally, no refactor needed |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -135,3 +136,16 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Why the failure shows missing behavior:** CI ran 15 tests and reported one assertion failure and zero errors. The booking service accepted the overlapping request instead of throwing `IllegalArgumentException`.
 - **Green:** `30f2ade` filters by room and active status and checks `OverlapRule` before saving a request. [Passing Maven output](tdd/SRR-7-green.txt).
 - **Refactor and follow-up:** The rule stays in a separate domain class. Commit `9bdda32` adds three regression tests after Green for reverse adjacency, a surrounding interval, and an identical interval. All passed on their first run.
+
+### Cycle 11 — Reservation API endpoint (POST /api/reservations)
+
+- **Developer(s):** Muhammed Salih Yeşilay
+- **Requirement / Jira ID:** SRR-11 (reservation API through `ReservationService.book`); the second step connects SR-5 (SRR-15, `BookingWindowRule`) to the booking flow.
+- **Test description:** `edu.mcbu.srr.api.ReservationApiTest` (`@SpringBootTest`, MockMvc, `test` profile) — a valid request returns 201 with an id; a missing `resourceId`, a request longer than 4 hours and an overlapping request for the same room return 400 with a JSON message. Red 2 adds: a request that starts yesterday and a request that starts more than 7 days ahead return 400, and no row is stored. Dates are computed from tomorrow in Europe/Istanbul.
+- **Red 1:** commit [087a436](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/087a4362425bb26f005067f64f8aa673bc8776fb), tag `tdd/SRR-11-red-1`, failure output [`docs/tdd/SRR-11-red-1.txt`](tdd/SRR-11-red-1.txt) — 4 tests, 4 failures, 0 errors: the endpoint did not exist, so every request returned 404 instead of 201 or 400.
+- **Red 2:** commit [d76703c](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/d76703c47adc5a0cdc1258d2c1c9965d0a61402e), tag `tdd/SRR-11-red-2`, failure output [`docs/tdd/SRR-11-red-2.txt`](tdd/SRR-11-red-2.txt) — 43 tests, 1 failure, 0 errors: `Status expected:<400> but was:<201>`.
+- **Why the failure shows missing behavior:** both builds compiled and the tests failed on assertions. In Red 1 the endpoint was missing; in Red 2 `book` did not call `BookingWindowRule`, so a reservation starting yesterday was created and stored.
+- **Green 1:** commit [ea28331](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/ea28331e8a0703459e82ec51663a1844c85c38ee) — `ReservationController`, `ApiExceptionHandler` (400 with a JSON body) and `ClockConfig` (Europe/Istanbul `Clock` bean).
+- **Green 2:** commit [68eb5b2](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/68eb5b26842fa35c66235127a7df7f88951bb8af) — `ReservationService` takes the `Clock` bean and calls `BookingWindowRule.requireWithinBookingWindow(start)` before a `Reservation` is created and saved, so a rejected request stores nothing. The overlap check and saving are unchanged. `ReservationOverlapTest` gets a fixed clock (17 December 2026 08:00, Istanbul) so its fixed dates stay inside the booking window; its test cases are unchanged. Local `./mvnw -B verify`: 43 tests, 0 failures, 0 errors.
+- **Refactor:** none needed; the Green 2 change is one constructor parameter and one rule call, in the same style as the `OverlapRule` call.
+- **Numbering:** cycle 10 (Şekip Yaman Arslan, #36) is recorded in its own PR, so its row is left out here.
