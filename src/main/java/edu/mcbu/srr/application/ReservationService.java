@@ -11,8 +11,10 @@ import edu.mcbu.srr.infrastructure.ReservationJpaRepository;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class ReservationService {
@@ -21,15 +23,36 @@ public class ReservationService {
     private final OverlapRule overlapRule = new OverlapRule();
     private final BookingWindowRule bookingWindowRule;
     private final ActiveReservationLimitRule activeReservationLimitRule;
+    private final TransactionTemplate transaction;
 
-    public ReservationService(ReservationJpaRepository repository, Clock clock) {
+    /**
+     * SRR-21 / SR-9: one booking at a time, so the checks and the insert of two
+     * simultaneous requests cannot interleave. The transaction is committed inside the
+     * lock; with {@code @Transactional} on {@link #book} the commit would happen after
+     * the lock is released and the second request could still miss the first row.
+     * The lock is held by this application instance only (one app container in
+     * compose.yaml).
+     */
+    private final ReentrantLock bookingLock = new ReentrantLock();
+
+    public ReservationService(ReservationJpaRepository repository, Clock clock,
+            PlatformTransactionManager transactionManager) {
         this.repository = repository;
         this.bookingWindowRule = new BookingWindowRule(clock);
         this.activeReservationLimitRule = new ActiveReservationLimitRule(clock);
+        this.transaction = new TransactionTemplate(transactionManager);
     }
 
-    @Transactional
     public Long book(long resourceId, long ownerId, LocalDateTime start, LocalDateTime end) {
+        bookingLock.lock();
+        try {
+            return transaction.execute(status -> checkAndSave(resourceId, ownerId, start, end));
+        } finally {
+            bookingLock.unlock();
+        }
+    }
+
+    private Long checkAndSave(long resourceId, long ownerId, LocalDateTime start, LocalDateTime end) {
         bookingWindowRule.requireWithinBookingWindow(start);
         Reservation candidate = new Reservation(start, end);
         List<TimeSlot> activeRoomSlots = repository
