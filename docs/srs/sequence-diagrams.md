@@ -21,6 +21,7 @@ sequenceDiagram
 
     U->>C: Create reservation (resource, start, end)
     C->>S: book(resourceId, ownerId, start, end)
+    Note over S: Booking lock taken, transaction started (SR-9, decision 0002)
     S->>S: Check role may reserve resource type (SR-10, SR-19)
     S->>S: Check start not in the past and at most 7 days ahead (SR-5)
     S->>R: new Reservation(start, end)
@@ -59,6 +60,7 @@ sequenceDiagram
             end
         end
     end
+    Note over S,DB: Transaction committed or rolled back, then the booking lock is released
 ```
 
 | Step | Requirements |
@@ -66,12 +68,12 @@ sequenceDiagram
 | Role and resource type (3) | SR-10 v2, SR-19 (students: study rooms only; academic staff and the administrator: study rooms and laboratories, CR-1). `ResourceAccessRule` exists (SRR-16, #27) but is not called from `book` on `main` yet. |
 | Time window (4) | SR-5 (`BookingWindowRule`, #33, called in `book` since #38) |
 | Constructor rules (5) | SR-1, SR-2, SR-3, SR-4, SR-18; same rules for every role (SR-11); every day accepted (SR-17) |
-| Overlap check (10–15) | SR-6, SR-7, SR-8, SR-9 (`OverlapRule`, #35) |
+| Overlap check (10–15) | SR-6, SR-7, SR-8 (`OverlapRule`, #35) |
 | One active reservation per user (16–21) | SR-21, CR-2 (`ActiveReservationLimitRule`, #36) |
-| Save (22–27) | SR-9, SR-16 |
+| Save (22–27) | SR-16; SR-9 because steps 3–27 run inside the booking lock (#40) |
 | Rejection messages | UR-6, NFR-4 |
 
-How simultaneous requests are kept to one winner (SR-9), for example a lock or a database constraint, is decided in SRR-21 (database integration test); `book` is one transaction, and the diagram only shows that the checks and the save happen in it.
+Simultaneous requests (SR-9) are handled by one application lock (SRR-21, #40, decision `docs/decisions/0002-booking-lock-for-simultaneous-requests.md`): `book` takes the lock, runs the checks and the insert in one transaction and commits before it releases the lock, so a second request sees the first reservation. The lock holds within one application instance; the decision record says when it must be replaced by a database lock.
 
 ## SD-2: Cancel own reservation (UC4)
 
