@@ -1,5 +1,6 @@
 package edu.mcbu.srr.application;
 
+import edu.mcbu.srr.domain.ActiveReservationLimitRule;
 import edu.mcbu.srr.domain.BookingWindowRule;
 import edu.mcbu.srr.domain.OverlapRule;
 import edu.mcbu.srr.domain.OverlapRule.TimeSlot;
@@ -19,10 +20,12 @@ public class ReservationService {
     private final ReservationJpaRepository repository;
     private final OverlapRule overlapRule = new OverlapRule();
     private final BookingWindowRule bookingWindowRule;
+    private final ActiveReservationLimitRule activeReservationLimitRule;
 
     public ReservationService(ReservationJpaRepository repository, Clock clock) {
         this.repository = repository;
         this.bookingWindowRule = new BookingWindowRule(clock);
+        this.activeReservationLimitRule = new ActiveReservationLimitRule(clock);
     }
 
     @Transactional
@@ -35,6 +38,12 @@ public class ReservationService {
                 .map(row -> new TimeSlot(row.getStartTime(), row.getEndTime()))
                 .toList();
         overlapRule.requireNoOverlap(candidate, activeRoomSlots);
+        List<LocalDateTime> ownerActiveEnds = repository
+                .findByOwnerIdAndStatus(ownerId, ReservationStatus.ACTIVE)
+                .stream()
+                .map(ReservationEntity::getEndTime)
+                .toList();
+        activeReservationLimitRule.requireNoUnfinishedReservation(ownerActiveEnds);
         return repository.save(new ReservationEntity(candidate, resourceId, ownerId)).getId();
     }
 }
