@@ -34,6 +34,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 5 | Batuhan Tunç | SRR-14 | `ReservationMinDurationTest` (exactly 1 hour, shorter than 1 hour) | `tdd/SRR-14-red-1` | Green, refactored |
 | 6 | İbrahim Özel | SRR-16 | `ResourceAccessRuleTest` (student and laboratory rejected; student and study room, academic staff and administrator and laboratory allowed) | `tdd/SRR-16-red-1` | Green, no refactor needed |
 | 7 | Şekip Yaman Arslan | SRR-18 | `ReservationHalfHourSlotTest` (start or end off the 30-minute grid, full/half hour accepted) | `tdd/SRR-18-red-1` | Green, refactored; PR [#29](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/29) |
+| 8 | Muhammed Salih Yeşilay | SRR-15 | `BookingWindowRuleTest` (start in the past, more than 7 days ahead, one day and exactly 7 days ahead accepted) | `tdd/SRR-15-red-1` | Green, refactored; PR [#33](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/33) |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -112,3 +113,13 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Refactor:** commit [df05b7b](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/df05b7b986dc3b0d2810f46190a2938fcc6a51b7) — the slot length is named `SLOT_LENGTH` (30 minutes) next to `MAX_DURATION`, and the repeated minute/second/nanosecond checks moved into one helper, `isOnSlotBoundary`. Tests unchanged.
 - **Numbering:** cycles 4–6 are SRR-10 (#22), SRR-14 (#24) and SRR-16 (#27); all three were merged before this cycle. This cycle is number 7.
 
+### Cycle 8 — Booking window (SR-5)
+
+- **Developer(s):** Muhammed Salih Yeşilay
+- **Requirement / Jira ID:** SRR-15, SR-5 (client feedback 2026-12-03, CF-1203 §4 "Can a reservation start in the past? No"; 7-day boundary CR-1203)
+- **Test description:** `edu.mcbu.srr.domain.BookingWindowRuleTest` — the request time is fixed at 15 December 2026 10:00 (Europe/Istanbul) with `Clock.fixed`. A start at 15 Dec 09:00 (in the past) and at 22 Dec 10:30 (more than 7 days ahead) throws `IllegalArgumentException`; a start at 16 Dec 10:00 and at 22 Dec 10:00 (exactly 7 days) is allowed.
+- **Design note:** the check is a separate domain rule, `BookingWindowRule.requireWithinBookingWindow(start)`, in the same style as `ResourceAccessRule` (SRR-16). It is called before a `Reservation` is created, so a rejected request never creates a reservation. The time of the request comes from a `java.time.Clock` given to the constructor, so tests do not depend on the real time. `Reservation` is unchanged, to avoid conflicts with the open PRs.
+- **Red:** commit [e2c7485](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/e2c74858700b040aaf03cffa8e93a66af7711507), tag `tdd/SRR-15-red-1`, failure output: [CI run 49484428135](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49484428135) and `docs/tdd/SRR-15-red-1.txt`
+- **Why the failure shows missing behavior:** the build compiled (the Red commit contains `BookingWindowRule` with an empty `requireWithinBookingWindow`); the two "allowed" tests passed and the two rejection tests failed with `AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.`, because the rule did not exist yet.
+- **Green:** commit [a696bfe](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/a696bfe25c07a441c2da5f3f91f7e7f2ad80cd48) — `requireWithinBookingWindow` reads the current time from the clock and rejects a start before it or after it plus 7 days. Local `mvnw.cmd -B verify`: 18 tests, 0 failures.
+- **Refactor:** commit [22d9e89](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/22d9e8957d203c24cb83222df4cdd8d9c7a50122) — the limit is named `MAX_DAYS_AHEAD` and the two checks moved into private methods `requireNotInPast` and `requireNotTooFarAhead`, the same private-check style as `Reservation`. Tests unchanged; local `mvnw.cmd -B verify`: 18 tests, 0 failures.
