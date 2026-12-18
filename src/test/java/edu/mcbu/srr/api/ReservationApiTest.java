@@ -2,10 +2,12 @@ package edu.mcbu.srr.api;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import edu.mcbu.srr.infrastructure.ReservationJpaRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -36,6 +38,9 @@ class ReservationApiTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ReservationJpaRepository repository;
 
     @Test
     void createsReservationAndReturns201WithId() throws Exception {
@@ -70,6 +75,22 @@ class ReservationApiTest {
         postReservation(body(2L, 105L, at(11), at(13)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("already has a reservation")));
+    }
+
+    @Test
+    void returns400AndStoresNothingWhenStartIsOutsideBookingWindow() throws Exception {
+        long countBefore = repository.count();
+        LocalDate yesterday = TOMORROW.minusDays(2);
+        LocalDate eightDaysAhead = TOMORROW.plusDays(7);
+
+        postReservation(body(3L, 106L, yesterday.atTime(10, 0), yesterday.atTime(12, 0)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("past")));
+        postReservation(body(3L, 107L, eightDaysAhead.atTime(10, 0), eightDaysAhead.atTime(12, 0)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("7 days ahead")));
+
+        assertEquals(countBefore, repository.count());
     }
 
     private ResultActions postReservation(String json) throws Exception {
