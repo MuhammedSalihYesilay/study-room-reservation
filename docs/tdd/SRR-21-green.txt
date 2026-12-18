@@ -1,0 +1,15 @@
+Commit: 3d286e9 (SRR-21: Green – run book under one lock and commit inside it)
+Branch: feature/SRR-21-concurrent-requests
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50351095300
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50351095300/job/155328253375
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.050 s -- in edu.mcbu.srr.application.ReservationConcurrencyTest
+[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-18T17:36:15Z
+
+The Red test (tdd/SRR-21-red-1) is unchanged. In all 20 rounds the two simultaneous
+requests for the same room and slot now give one stored active reservation, one
+accepted request and one rejected request.
