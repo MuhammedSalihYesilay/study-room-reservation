@@ -9,8 +9,8 @@ import java.util.Objects;
  * yet cannot make another reservation (client feedback 2026-12-15, CR-2).
  * <p>
  * The caller passes the end times of the user's <em>active</em> reservations only,
- * so a cancelled reservation does not count. The check is called before a
- * {@link Reservation} is created, so a rejected request never creates a reservation.
+ * so a cancelled reservation does not count. {@code ReservationService.book} calls the
+ * check before the reservation is saved, so a rejected request stores nothing.
  * The time of the request is read from the given {@link Clock}, so tests can use a
  * fixed clock.
  */
