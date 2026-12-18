@@ -42,7 +42,7 @@ Sprint 1 started with the Sprint Planning meeting on 23 November 2026. Jira and 
 
 ## Technology stack
 
-Java 21, Spring Boot 3, Maven (wrapper included), JUnit 5, Spring Data JPA, PostgreSQL (runtime), H2 (tests), JaCoCo, Spring Boot Actuator, GitHub Actions. Docker and Docker Compose are planned for Sprint 2.
+Java 21, Spring Boot 3, Maven (wrapper included), JUnit 5, Spring Data JPA, PostgreSQL (runtime), H2 (tests), JaCoCo, Spring Boot Actuator, GitHub Actions. Docker and Docker Compose (see [setup guide](docs/setup-guide.md#run-with-docker-compose-api--postgresql)).
 
 ## Getting started
 
