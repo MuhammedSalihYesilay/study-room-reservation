@@ -1,0 +1,18 @@
+Commit: 1cfecc5543cb889c4c2c96fab29a01ead28d8e27 (tag tdd/SRR-31-red-1)
+Branch: feature/SRR-31-one-active-reservation
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49883138553
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49883138553/job/153723862227
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR] Failures: 
+[ERROR]   ActiveReservationLimitRuleTest.rejectsWhenALaterReservationExists:40 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ActiveReservationLimitRuleTest.rejectsWhileAReservationIsRunning:33 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 22, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-16T19:20:54Z
+
+Why this is a valid Red: the code compiles (the skeleton commit 9f71a48 adds
+ActiveReservationLimitRule with an empty requireNoUnfinishedReservation, and its CI run
+49883054833 is green). The three "accepted" tests pass and the two "rejected" tests fail
+on assertions, because the rule did not exist yet.
