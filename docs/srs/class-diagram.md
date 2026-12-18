@@ -1,7 +1,7 @@
 # Class Diagram (Core Domain)
 
-Jira item: SRR-12. Owner: Şekip Yaman Arslan.
-Scope: the core domain in `edu.mcbu.srr.domain` (resource, reservation, user). It is an analysis-level model: attributes are limited to what the client interview and the backlog need. The code grows into it test-first, one Jira item at a time (SRR-9 introduced `Reservation` with `start` and `end`).
+Jira item: SRR-12 (version 1), SRR-20 (version 2). Owner: Şekip Yaman Arslan.
+Scope: the core domain in `edu.mcbu.srr.domain` (resource, reservation, user). It is an analysis-level model: attributes are limited to what requirements table v1 (`docs/requirements/requirements.md`) needs. The code grows into it test-first, one Jira item at a time (SRR-9 introduced `Reservation` with `start` and `end`).
 
 ```mermaid
 classDiagram
@@ -53,6 +53,9 @@ classDiagram
     Resource --> "1" ResourceType
     User --> "1" Role
     Reservation --> "1" ReservationStatus
+
+    note for Role "SR-10 v2: STUDENT reserves study rooms only; ACADEMIC_STAFF and ADMINISTRATOR reserve study rooms and laboratories. SR-19: ADMINISTRATOR creates reservations under the same rules"
+    note for Resource "SR-20: fixed list (seed data)"
 ```
 
 ## Multiplicities
@@ -67,12 +70,24 @@ classDiagram
 
 ## Reservation rules and where they are checked
 
-| Rule | Value (client interview §3) | Jira item | Checked in |
-|---|---|---|---|
-| Start must be before end | — | SRR-9 | `Reservation` constructor |
-| Within opening hours | 08:00–23:00 | SRR-6 | `Reservation` constructor |
-| Maximum duration | 4 hours, exactly 4 hours allowed | SRR-8 | `Reservation` constructor |
-| No overlap with an active reservation of the same resource; adjacent intervals allowed | — | SRR-7 (Sprint 2) | `ReservationService.book` loads the active reservations of the requested room and applies `OverlapRule` before saving. |
-| User cancellation | at least 30 minutes before the start; administrator at any time | later Sprint | `cancel` |
+Rule values come only from the client (requirements table v1). "Checked in" for rules that are not implemented yet is the design proposal; the owner of the Jira item confirms it in the PR.
 
-`OverlapRule` owns the interval comparison. The `cancel` operation in the diagram is planned.
+| Rule | Requirement | Jira item | Checked in | Status |
+|---|---|---|---|---|
+| Start must be before end | SR-1 | SRR-9 | `Reservation` constructor | Implemented (PR #11) |
+| Within opening hours 08:00–23:00 | SR-2 | SRR-6 | `Reservation` constructor | Implemented (PR #18) |
+| At most 4 hours; exactly 4 hours allowed | SR-3 | SRR-8 | `Reservation` constructor | Implemented (PR #17) |
+| At least 1 hour; exactly 1 hour allowed | SR-4 | SRR-14 | `Reservation` constructor (needs only start and end) | In review (PR #24) |
+| Start and end on a full or half hour | SR-18 | SRR-18 | `Reservation` constructor (needs only start and end) | In review (PR #29) |
+| Every day of the week, including weekends and public holidays | SR-17 | SRR-17 | No separate check: no rule rejects a day; a test shows that a weekend reservation is accepted | Implemented (PR #19) |
+| Not in the past; at most 7 days after the request (exactly 7 days allowed) | SR-5 | SRR-15 | Needs the time of the request, so not the constructor alone; the current time is passed in when the request is handled (decided in SRR-15) | Planned |
+| Students reserve study rooms only; academic staff and the administrator reserve study rooms and laboratories (SR-10 v2, CR-1) | SR-10 | SRR-16 | Needs the owner's `Role` and the resource's `ResourceType`; a separate rule `ResourceAccessRule.requireAllowed(role, type)` is called before a `Reservation` is created | In review (PR #27) |
+| Administrator creates reservations under the same rules, including laboratories | SR-19 | SRR-19 | Same checks as above (the administrator may reserve laboratories, client feedback 2026-12-08, CR-1) | Planned |
+| No overlap with an active reservation of the same resource; adjacent intervals allowed; cancelled reservations do not block | SR-6, SR-7, SR-8 | SRR-7 | `ReservationService.book` loads the active reservations of the requested room and applies `OverlapRule` before saving. | In review (PR #35) |
+| At most one active reservation for simultaneous overlapping requests | SR-9 | SRR-7, SRR-10 | Where reservations are stored (transaction / database), decided in SRR-7 and SRR-10 | Planned |
+| User cancels own reservation at least 30 minutes before the start; not another user's | SR-12, SR-13 | — (no Jira item yet) | `cancel` | Planned |
+| Administrator cancels any reservation at any time | SR-14 | — (no Jira item yet) | `cancel` | Planned |
+
+The same rules apply to students and academic staff (SR-11). `OverlapRule` owns the overlap comparison. The `cancel` operation is planned. The reservation lifecycle (active, cancelled) is shown in `docs/srs/state-diagram.md`.
+
+Change from version 1: rule table now uses requirement IDs and covers the rules added on 3 December 2026 (SR-4, SR-5, SR-10, SR-17–SR-20); notes for role / resource-type access and the fixed resource list. Update of 11 December 2026: SR-10 v2 / SR-19 (administrator may reserve laboratories, CR-1) and current status of each rule.

@@ -1,0 +1,52 @@
+Commit: e2c74858700b040aaf03cffa8e93a66af7711507 (tag tdd/SRR-15-red-1)
+Branch: feature/SRR-15-booking-window
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49484428135 (conclusion: failure, same 2 failures, Tests run: 18)
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/49484428135/job/152335556727
+Command: mvnw.cmd -B verify (local run, Windows, Java 22); CI runs ./mvnw -B verify
+Excerpt of the local output (Spring Boot and Hibernate log lines and framework stack frames removed):
+
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running edu.mcbu.srr.domain.BookingWindowRuleTest
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.158 s <<< FAILURE! -- in edu.mcbu.srr.domain.BookingWindowRuleTest
+[ERROR] edu.mcbu.srr.domain.BookingWindowRuleTest.rejectsStartInThePast -- Time elapsed: 0.012 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+	at edu.mcbu.srr.domain.BookingWindowRuleTest.rejectsStartInThePast(BookingWindowRuleTest.java:27)
+
+[ERROR] edu.mcbu.srr.domain.BookingWindowRuleTest.rejectsStartMoreThanSevenDaysAhead -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+	at edu.mcbu.srr.domain.BookingWindowRuleTest.rejectsStartMoreThanSevenDaysAhead(BookingWindowRuleTest.java:49)
+
+[INFO] Running edu.mcbu.srr.domain.ReservationDailyAvailabilityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.156 s -- in edu.mcbu.srr.domain.ReservationDailyAvailabilityTest
+[INFO] Running edu.mcbu.srr.domain.ReservationMaxDurationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in edu.mcbu.srr.domain.ReservationMaxDurationTest
+[INFO] Running edu.mcbu.srr.domain.ReservationOpeningHoursTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in edu.mcbu.srr.domain.ReservationOpeningHoursTest
+[INFO] Running edu.mcbu.srr.domain.ReservationStartBeforeEndTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in edu.mcbu.srr.domain.ReservationStartBeforeEndTest
+[INFO] Running edu.mcbu.srr.infrastructure.ReservationPersistenceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.592 s -- in edu.mcbu.srr.infrastructure.ReservationPersistenceTest
+[INFO] Running edu.mcbu.srr.StudyRoomReservationApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.785 s -- in edu.mcbu.srr.StudyRoomReservationApplicationTests
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   BookingWindowRuleTest.rejectsStartInThePast:27 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   BookingWindowRuleTest.rejectsStartMoreThanSevenDaysAhead:49 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[INFO]
+[ERROR] Tests run: 18, Failures: 2, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  18.507 s
+[INFO] Finished at: 2026-12-15T10:00:35+03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project study-room-reservation: There are test failures.
+
+Why this is a valid Red: the code compiles (empty BookingWindowRule.requireWithinBookingWindow in the
+same commit), the two acceptance tests (16 Dec 10:00, 22 Dec 10:00) pass, and the two rejection tests
+(15 Dec 09:00 in the past, 22 Dec 10:30 more than 7 days ahead) fail on an assertion because the
+booking window rule is not implemented yet.
