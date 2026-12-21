@@ -8,7 +8,7 @@
 | **Maven** (wrapper `./mvnw`) | Repeatable build and test command | Used identically on developer machines and in CI |
 | **JUnit 5** | Unit, integration and acceptance tests | Run by Maven Surefire during `mvn verify` |
 | **JaCoCo** | Line / branch coverage of the core scope (`domain`, `application`) | Report generated in `verify`; uploaded as a CI artifact |
-| **Docker + Docker Compose** (Sprint 2) | Versioned image, test deployment of application + database, health check, rollback | Built from a tagged commit after CI succeeds |
+| **Docker + Docker Compose** (Sprint 2–3) | Versioned image, test deployment of application + database, health check, rollback | `docker.yml`: Compose health check on every push and PR. `release.yml`: a `v*.*.*` tag runs `mvn verify`, pushes the image to GitHub Container Registry and deploys it to the test environment (Docker Compose on a GitHub-hosted runner). `test-env-health.yml`: hourly health check 08:00–23:00 Europe/Istanbul (NFR-2). See `docs/deployment.md` |
 
 ## Flow
 
