@@ -1,0 +1,31 @@
+Commit: 4253a672446ebaa13bf5fc75a1ea7d06716ac5bd (tag tdd/SRR-33-red-1)
+Branch: feature/SRR-33-seed-and-role-rule
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50784615505
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50784615505/job/156719429203
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test, 21 December 2026)
+Excerpt of the job log (timestamps removed, repeated "Suppressed" lines left out):
+
+[ERROR] Tests run: 6, Failures: 3, Errors: 0, Skipped: 0 <<< FAILURE! -- in edu.mcbu.srr.application.ReservationRoleRuleTest
+[ERROR] edu.mcbu.srr.application.ReservationRoleRuleTest.rejectsAUserThatDoesNotExistAndStoresNothing <<< FAILURE!
+	org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] edu.mcbu.srr.application.ReservationRoleRuleTest.studentCannotReserveALaboratoryAndNothingIsStored <<< FAILURE!
+	org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] edu.mcbu.srr.application.ReservationRoleRuleTest.rejectsAResourceThatDoesNotExistAndStoresNothing <<< FAILURE!
+	org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] edu.mcbu.srr.infrastructure.SeedDataTest.startsWithStudyRoomsLaboratoriesAndAUserForEveryRole <<< FAILURE!
+	org.opentest4j.MultipleFailuresError: Multiple Failures (5 failures)
+	org.opentest4j.AssertionFailedError: a study room is seeded ==> expected: <true> but was: <false>
+	org.opentest4j.AssertionFailedError: a laboratory is seeded ==> expected: <true> but was: <false>
+	org.opentest4j.AssertionFailedError: a student is seeded ==> expected: <true> but was: <false>
+	org.opentest4j.AssertionFailedError: an academic staff member is seeded ==> expected: <true> but was: <false>
+	org.opentest4j.AssertionFailedError: an administrator is seeded ==> expected: <true> but was: <false>
+[ERROR] Tests run: 67, Failures: 4, Errors: 0, Skipped: 0
+
+Why this is a valid Red: the code compiles (the skeleton commit 083fb9a added only the
+resource and user tables and their repositories) and the new tests use only the existing
+ReservationService.book and the repositories. They fail on assertions, not on errors:
+book accepted a student's laboratory request and requests for a resource or a user that
+does not exist, because it did not read the role or the resource type; and the database
+was empty at startup because nothing seeded it. The three tests that expect a request to
+be accepted (student and study room, academic staff and laboratory, administrator and
+laboratory) passed, as expected.
