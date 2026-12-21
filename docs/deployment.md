@@ -84,4 +84,23 @@ gh run list --workflow test-env-health.yml --event schedule \
 
 ## Rollback
 
-SRR-25 (Umut Şahin).
+SRR-25 · Umut Şahin
+
+If a deployment fails, record its run link and the failing step. Select the last healthy version in **Actions → Release**. Verify the tag, the tagged commit, the previous successful health check and the availability of its GHCR image. Use an immutable release tag. Stop if its image is missing or its provenance is uncertain.
+
+1. Open that version's successful Release run. Choose **Re-run job** for **deploy-test-env** only. Re-running the entire workflow would publish the image again.
+2. The job checks out the original tag, pulls its matching image, starts PostgreSQL and the app with Compose and polls `/actuator/health` for up to 120 seconds. Confirm the intended image tag in the container list and `{"status":"UP"}` in the log.
+3. Record the source failure, recovery tag, commit, job URL, timestamp and time to UP. If recovery fails, preserve the logs, notify the release owner and try an earlier verified release. Keep the incident open until a healthy deployment is confirmed.
+
+Each runner is disposable. Recovery verifies that the earlier version can start with a fresh database. It cannot restore production data or change the release selected by subsequent scheduled checks. The hourly workflow always selects the highest version. The release owner must publish a corrected version if the latest one is broken.
+
+### Recovery drill · 21 December 2026
+
+Only `v0.1.0` existed. We rehearsed redeployment of that known-good version without manufacturing a failed release. A downgrade between two published versions remains untested.
+
+| Check | Evidence | Result (Europe/Istanbul) |
+|---|---|---|
+| Baseline | [Manual health run 50800376456](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50800376456) | 15:27:32 · UP after 6 s |
+| Re-run only deploy-test-env | [Release 50775456227, attempt 2](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50775456227/job/156773825814) | 15:29:12 · UP after 6 s |
+
+Both jobs ran `ghcr.io/muhammedsalihyesilay/study-room-reservation:v0.1.0` with PostgreSQL 16. The release commit was [2f5d961](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/2f5d961a541df4cf95f92d178f1422d1ef3c0fa4).
