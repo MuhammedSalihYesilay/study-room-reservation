@@ -1,0 +1,18 @@
+Commit: 309b958ecf7360ebacac4ca410193d6f7fab36ab (tag tdd/SRR-36-red-2)
+Branch: feature/SRR-36-free-slots
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50772268853
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50772268853/job/156677630390
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.406 s <<< FAILURE! -- in edu.mcbu.srr.api.RoomFreeSlotsApiTest
+[ERROR] Failures:
+[ERROR]   RoomFreeSlotsApiTest.listsTheFreeIntervalsAroundTheRoomsActiveReservation:60 Status expected:<200> but was:<404>
+[ERROR]   RoomFreeSlotsApiTest.returns400WhenTheDateIsMissing:73 Status expected:<400> but was:<404>
+[ERROR] Tests run: 69, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-21T09:41:01Z
+
+Why this is a valid Red: the build compiles (the test uses only the existing repository,
+entity and MockMvc). Both tests fail on their status assertion because
+GET /api/rooms/{roomId}/free-slots did not exist yet (404).
