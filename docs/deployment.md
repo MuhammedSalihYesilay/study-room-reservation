@@ -1,0 +1,106 @@
+# Deployment and Test Environment
+
+Jira: SRR-24. Requirements: NFR-2 (availability), acceptance criterion of SRR-24 in `docs/backlog-draft.md`: *"Given a tagged release, when it is deployed with Docker Compose, then the health check returns UP."*
+
+## What the test environment is
+
+The test environment is **Docker Compose on a GitHub-hosted runner** (GitHub Actions, `ubuntu-latest`). No paid service and no team member's computer is used.
+
+**The application is not running all the time.** A runner exists only while a workflow job runs. Every deployment and every hourly check therefore starts a fresh environment, deploys the released image with PostgreSQL, checks `/actuator/health`, records the result and removes everything again (`docker compose down -v`). The database is empty at each start and uses a random, masked password that exists only for that run.
+
+| Part | Where |
+|---|---|
+| Compose file | `compose.yaml` of the release tag (API + PostgreSQL 16) |
+| Deployment and health check steps | `scripts/test-env-deploy.sh` (shared by both workflows) |
+| Release workflow | `.github/workflows/release.yml` |
+| Hourly check (NFR-2) | `.github/workflows/test-env-health.yml` |
+
+## Tagging a release
+
+A release is a tag `vMAJOR.MINOR.PATCH` (e.g. `v0.1.0`) on a commit of `main` whose CI is green.
+
+```bash
+git switch main
+git pull
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+A version is **release ready** (see `README.md`) when it is tagged, CI is green on the tagged commit, it is deployed to the test environment and its health check passes. The `Release` workflow runs `mvn verify` on the tagged commit, deploys the image and checks its health.
+
+## Image
+
+Each release tag is published to GitHub Container Registry:
+
+```
+ghcr.io/muhammedsalihyesilay/study-room-reservation:<tag>
+```
+
+Only version tags are pushed; there is no `latest` tag. The workflow logs in with the job's `GITHUB_TOKEN` (`packages: write` for publishing, `packages: read` for deploying); no other credentials are used. The package is public.
+
+## How the release workflow works
+
+`.github/workflows/release.yml` runs when a `v*.*.*` tag is pushed. Its three jobs run one after another; a job starts only if the previous one succeeded.
+
+1. **verify:** `./mvnw -B verify` on the tagged commit.
+2. **publish:** builds the image from the `Dockerfile` and pushes `ghcr.io/muhammedsalihyesilay/study-room-reservation:<tag>`.
+3. **deploy-test-env:** runs `scripts/test-env-deploy.sh`, which
+   - logs in to GitHub Container Registry,
+   - creates a random database password and masks it in the log,
+   - runs `docker compose pull app` and `docker compose up -d --no-build` with `SRR_IMAGE=<image>`,
+   - waits up to 120 seconds for `/actuator/health` to report `UP`,
+   - writes the result to the job summary: time (Europe/Istanbul), tag, image, status, time to UP and response time of the health request,
+   - always runs `docker compose down -v`, and prints the application logs when the status is not UP.
+
+The workflow run is red if any step fails or the health check does not report UP.
+
+## Hourly health check (NFR-2)
+
+`.github/workflows/test-env-health.yml` runs every hour on the hour from 08:00 to 23:00 Europe/Istanbul: cron `0 5-20 * * *` in UTC (Türkiye uses UTC+3 all year), 16 checks a day. It can also be started by hand (`Run workflow`, `workflow_dispatch`).
+
+1. It finds the latest `v*.*.*` tag of the repository.
+2. If there is no release tag yet, it writes "No release tag yet, check skipped" to the job summary and ends green.
+3. Otherwise it checks out that tag and runs `scripts/test-env-deploy.sh` with the tag's image, so the image, `compose.yaml` and the script come from the same release.
+4. The run is green only if the health check reports UP; DOWN or any error makes it red.
+
+**Note:** GitHub starts scheduled workflows on a best-effort basis; a run may start several minutes after the full hour, and under high load a scheduled run can be dropped. Scheduled workflows run only from the default branch (`main`), and GitHub disables them in a public repository after 60 days without repository activity.
+
+## NFR-2 test week and results
+
+NFR-2 test week: **23–29 December 2026** (Europe/Istanbul), 16 checks a day, 112 checks in total.
+
+At the end of the week the results are collected with the GitHub CLI:
+
+```bash
+gh run list --workflow test-env-health.yml --event schedule \
+  --created 2026-12-23..2026-12-29 --limit 200 \
+  --json databaseId,createdAt,conclusion,url
+```
+
+- `createdAt` is in UTC; add 3 hours for Europe/Istanbul.
+- Count the runs and their conclusions (`success` / `failure`). An hour without a run (dropped by GitHub) is reported as a missing check, not as UP.
+- The job summary of each run shows the tag, the status and the response time.
+- The result (number of checks, UP, DOWN, missing, with the list of failed or missing hours) is recorded as the NFR-2 health check log.
+
+## Rollback
+
+SRR-25 · Umut Şahin
+
+If a deployment fails, record its run link and the failing step. Select the last healthy version in **Actions → Release**. Verify the tag, the tagged commit, the previous successful health check and the availability of its GHCR image. Use an immutable release tag. Stop if its image is missing or its provenance is uncertain.
+
+1. Open that version's successful Release run. Choose **Re-run job** for **deploy-test-env** only. Re-running the entire workflow would publish the image again.
+2. The job checks out the original tag, pulls its matching image, starts PostgreSQL and the app with Compose and polls `/actuator/health` for up to 120 seconds. Confirm the intended image tag in the container list and `{"status":"UP"}` in the log.
+3. Record the source failure, recovery tag, commit, job URL, timestamp and time to UP. If recovery fails, preserve the logs, notify the release owner and try an earlier verified release. Keep the incident open until a healthy deployment is confirmed.
+
+Each runner is disposable. Recovery verifies that the earlier version can start with a fresh database. It cannot restore production data or change the release selected by subsequent scheduled checks. The hourly workflow always selects the highest version. The release owner must publish a corrected version if the latest one is broken.
+
+### Recovery drill · 21 December 2026
+
+Only `v0.1.0` existed. We rehearsed redeployment of that known-good version without manufacturing a failed release. A downgrade between two published versions remains untested.
+
+| Check | Evidence | Result (Europe/Istanbul) |
+|---|---|---|
+| Baseline | [Manual health run 50800376456](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50800376456) | 15:27:32 · UP after 6 s |
+| Re-run only deploy-test-env | [Release 50775456227, attempt 2](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50775456227/job/156773825814) | 15:29:12 · UP after 6 s |
+
+Both jobs ran `ghcr.io/muhammedsalihyesilay/study-room-reservation:v0.1.0` with PostgreSQL 16. The release commit was [2f5d961](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/2f5d961a541df4cf95f92d178f1422d1ef3c0fa4).
