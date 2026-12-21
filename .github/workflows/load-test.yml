@@ -1,0 +1,78 @@
+name: Load test (NFR-1)
+
+# SRR-37 / NFR-1: with 50 simulated users sending reservation requests at the same time,
+# each create-reservation request is answered within 2 seconds (95th percentile), on the
+# test deployment with at least 100 existing reservations.
+# Started by hand only, so it never runs at the same time as the hourly NFR-2 check on
+# the same runner (each workflow run gets its own runner anyway).
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to test (needs the seeded rooms and users of SRR-33, e.g. v0.2.0)'
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy the release to the test environment and keep it running
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SRR_KEEP_UP: 'true'
+        run: bash scripts/test-env-deploy.sh "ghcr.io/muhammedsalihyesilay/study-room-reservation:$TAG" "$TAG"
+
+      - name: Insert synthetic load data (100 existing reservations)
+        run: |
+          docker compose exec -T db psql -U srr_user -d srr -v ON_ERROR_STOP=1 \
+            < load-test/seed-load-data.sql
+
+      - name: Run k6 (50 virtual users, 10 requests each)
+        run: |
+          docker run --rm --network host \
+            -v "$PWD/load-test:/scripts" \
+            -e BASE_URL=http://localhost:8080 \
+            grafana/k6:1.0.0 run --summary-export /scripts/summary.json /scripts/create-reservations.js
+
+      - name: Write the result to the job summary
+        if: always()
+        run: |
+          {
+            echo "### NFR-1 load test ($TAG)"
+            echo
+            if [ -f load-test/summary.json ]; then
+              jq -r '.metrics["http_req_duration{name:create-reservation}"] // .metrics.http_req_duration
+                | "| p(95) | p(90) | median | max |\n|---|---|---|---|\n| \(.["p(95)"]) ms | \(.["p(90)"]) ms | \(.med) ms | \(.max) ms |"' \
+                load-test/summary.json
+              echo
+              jq -r '"Requests: \(.metrics.http_reqs.count), checks passed: \(.metrics.checks.passes), failed: \(.metrics.checks.fails)"' \
+                load-test/summary.json
+            else
+              echo "No k6 summary (the run stopped before k6 finished)."
+            fi
+            echo
+            echo "Active reservations in the database after the run:"
+            docker compose exec -T db psql -U srr_user -d srr -t -c \
+              "SELECT count(*) FROM reservation WHERE status = 'ACTIVE';" || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the k6 summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nfr-1-k6-summary-${{ inputs.tag }}
+          path: load-test/summary.json
+          if-no-files-found: ignore
+
+      - name: Stop the test environment
+        if: always()
+        run: docker compose down -v || true
