@@ -1,0 +1,47 @@
+name: Test environment health
+
+# SRR-24 / NFR-2: every hour from 08:00 to 23:00 Europe/Istanbul (UTC+3, no daylight
+# saving time), deploy the latest released image to the test environment and check
+# /actuator/health. A run is red when the health check does not report UP.
+# Scheduled runs use the workflow file on the default branch and may start a few minutes late.
+on:
+  schedule:
+    - cron: '0 5-20 * * *'   # 05:00–20:00 UTC = 08:00–23:00 Europe/Istanbul, 16 checks a day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Find the latest release tag
+        id: release
+        run: |
+          tag="$(git ls-remote --tags --refs "https://github.com/${{ github.repository }}.git" 'v*.*.*' \
+            | sed 's#.*refs/tags/##' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sort -V | tail -n 1 || true)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -z "$tag" ]; then
+            echo "No release tag yet, check skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "No release tag yet, check skipped"
+          else
+            echo "Latest release tag: $tag"
+          fi
+
+      - name: Check out the release tag
+        if: steps.release.outputs.tag != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+
+      - name: Deploy to the test environment and check health
+        if: steps.release.outputs.tag != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: bash scripts/test-env-deploy.sh "ghcr.io/muhammedsalihyesilay/study-room-reservation:$TAG" "$TAG"
