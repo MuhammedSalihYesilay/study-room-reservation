@@ -67,7 +67,7 @@ Tests use an in-memory H2 database (`test` profile) and need no configuration.
 
 See `application.yml.example`. Never commit credentials or a `.env` file. Use synthetic data only.
 
-More detail: `docs/setup-guide.md`.
+More detail: `docs/setup-guide.md`. Releases and the test environment: [`docs/deployment.md`](docs/deployment.md).
 
 ## Working agreements
 
@@ -93,7 +93,7 @@ An item is **Done** only when all of these hold:
 
 Unfinished items are not moved to Done because a deadline arrived.
 
-**Done vs. release ready:** Done means merged into `main`. A version is **release ready** only when it is also tagged (e.g. `v0.1.0`), CI is green on the tagged commit, it is deployed to the test environment and its health check passes (from Sprint 2).
+**Done vs. release ready:** Done means merged into `main`. A version is **release ready** only when it is also tagged (e.g. `v0.1.0`), CI is green on the tagged commit, it is deployed to the test environment and its health check passes (from Sprint 2). Tagging, the test environment and the hourly health check are described in [`docs/deployment.md`](docs/deployment.md).
 
 ## Daily Scrum
 
