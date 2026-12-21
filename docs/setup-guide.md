@@ -50,6 +50,8 @@ Optional variables: `SRR_DB_USERNAME` (default `srr_user`), `SRR_HTTP_PORT` (def
 
 The `Docker` GitHub Actions workflow (`.github/workflows/docker.yml`) runs the same steps on every push and pull request and fails if the health check does not report UP.
 
+Releases, the published image and the test environment (deployment and hourly health check on GitHub Actions) are described in [`deployment.md`](deployment.md).
+
 ## Independent setup attempt
 
 *To be recorded: date, person (not the original developer), environment, steps followed, problems found, improvements made to this guide.*
