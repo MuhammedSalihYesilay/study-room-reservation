@@ -56,14 +56,14 @@ The workflow run is red if any step fails or the health check does not report UP
 
 ## Hourly health check (NFR-2)
 
-`.github/workflows/test-env-health.yml` runs every hour on the hour from 08:00 to 23:00 Europe/Istanbul: cron `0 5-20 * * *` in UTC (Türkiye uses UTC+3 all year), 16 checks a day. It can also be started by hand (`Run workflow`, `workflow_dispatch`).
+`.github/workflows/test-env-health.yml` runs every hour at minute 17, from 08:17 to 23:17 Europe/Istanbul: cron `17 5-20 * * *` in UTC (Türkiye uses UTC+3 all year), 16 checks a day. It can also be started by hand (`Run workflow`, `workflow_dispatch`).
 
 1. It finds the latest `v*.*.*` tag of the repository.
 2. If there is no release tag yet, it writes "No release tag yet, check skipped" to the job summary and ends green.
 3. Otherwise it checks out that tag and runs `scripts/test-env-deploy.sh` with the tag's image, so the image, `compose.yaml` and the script come from the same release.
 4. The run is green only if the health check reports UP; DOWN or any error makes it red.
 
-**Note:** GitHub starts scheduled workflows on a best-effort basis; a run may start several minutes after the full hour, and under high load a scheduled run can be dropped. Scheduled workflows run only from the default branch (`main`), and GitHub disables them in a public repository after 60 days without repository activity.
+**Note:** GitHub starts scheduled workflows on a best-effort basis; a run may start several minutes after its scheduled time, and under high load a scheduled run can be dropped. The load is highest at the start of each hour, so the check runs at minute 17: with the first schedule at minute 0, only 1 of the 11 expected runs on 21 December 2026 started (at 22:44, 44 minutes late). The minute was moved in SRR-43 (#49) before the NFR-2 test week. Scheduled workflows run only from the default branch (`main`), and GitHub disables them in a public repository after 60 days without repository activity.
 
 ## NFR-2 test week and results
 
