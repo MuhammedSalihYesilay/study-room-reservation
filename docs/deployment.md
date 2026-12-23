@@ -14,6 +14,7 @@ The test environment is **Docker Compose on a GitHub-hosted runner** (GitHub Act
 | Deployment and health check steps | `scripts/test-env-deploy.sh` (shared by both workflows) |
 | Release workflow | `.github/workflows/release.yml` |
 | Hourly check (NFR-2) | `.github/workflows/test-env-health.yml` |
+| Hourly trigger (NFR-2, fallback for dropped scheduled runs) | `.github/workflows/test-env-hourly-trigger.yml` |
 
 ## Tagging a release
 
@@ -65,20 +66,36 @@ The workflow run is red if any step fails or the health check does not report UP
 
 **Note:** GitHub starts scheduled workflows on a best-effort basis; a run may start several minutes after its scheduled time, and under high load a scheduled run can be dropped. The load is highest at the start of each hour, so the check runs at minute 17: with the first schedule at minute 0, only 1 of the 11 expected runs on 21 December 2026 started (at 22:44, 44 minutes late). The minute was moved in SRR-43 (#49) before the NFR-2 test week. Scheduled workflows run only from the default branch (`main`), and GitHub disables them in a public repository after 60 days without repository activity.
 
+### Hourly trigger (fallback for dropped scheduled runs)
+
+Moving to minute 17 did not help: after #49 was merged (22 December 2026, 17:51), only 1 of 6 scheduled runs started that evening (at 23:50), and none of the 6 expected on the morning of 23 December. So the check is also started by a second workflow (SRR-45):
+
+- `.github/workflows/test-env-hourly-trigger.yml` is started **once by hand**: Actions → *Test environment hourly trigger* → *Run workflow* (branch `main`).
+- Its job waits until minute 17 of every hour from 08:17 to 23:17 Europe/Istanbul and starts *Test environment health* with `workflow_dispatch` (16 a day). The job summary lists every start.
+- A GitHub-hosted job may run for at most 6 hours, so after about 5 hours, and at least 45 minutes before the next check, the job starts a new run of itself and ends. The chain keeps going until it is stopped.
+- It uses only the repository's `GITHUB_TOKEN` (`actions: write`); a `workflow_dispatch` sent with this token does start a new run. No personal token or outside service is used.
+- `concurrency` allows one chain at a time: a second start waits until the running trigger ends.
+- To stop it: cancel the running *Test environment hourly trigger* run, or disable the workflow.
+- The schedule in `test-env-health.yml` stays as a backup. When both start a check in the same hour, the hour is counted once (see below).
+
 ## NFR-2 test week and results
 
-NFR-2 test week: **23–29 December 2026** (Europe/Istanbul), 16 checks a day, 112 checks in total.
+NFR-2 test week: **24–30 December 2026** (Europe/Istanbul), checks every hour from 08:17 to 23:17, 16 checks a day, 112 checks in total. The week was moved from 23–29 December because the scheduled runs of 23 December did not start (agreed in the team group on 23 December; SRR-24 owner Muhammed Salih Yeşilay).
 
-At the end of the week the results are collected with the GitHub CLI:
+At the end of the week the runs are collected with the GitHub CLI (`created` is a UTC date range; the week's checks are 05:17–20:17 UTC):
 
 ```bash
-gh run list --workflow test-env-health.yml --event schedule \
-  --created 2026-12-23..2026-12-29 --limit 200 \
-  --json databaseId,createdAt,conclusion,url
+gh api --paginate \
+  "repos/MuhammedSalihYesilay/study-room-reservation/actions/workflows/test-env-health.yml/runs?created=2026-12-24..2026-12-30&per_page=100" \
+  --jq '.workflow_runs[] | [.created_at, .event, .triggering_actor.login, .conclusion, .html_url] | @tsv'
 ```
 
-- `createdAt` is in UTC; add 3 hours for Europe/Istanbul.
-- Count the runs and their conclusions (`success` / `failure`). An hour without a run (dropped by GitHub) is reported as a missing check, not as UP.
+How the runs are counted:
+
+- A **check** is one hour from 08:00 to 23:59 Europe/Istanbul on a test-week day (16 a day, 112 in total). A run belongs to the hour of its `created_at` (UTC + 3 hours).
+- Counted runs: `schedule` runs, and `workflow_dispatch` runs started by `github-actions[bot]` (the hourly trigger). Runs started by a person are tests and are not counted.
+- If an hour has two or more counted runs (for example the trigger and a late scheduled run), the hour is counted **once**: UP if all of its counted runs succeeded, otherwise DOWN with every run linked.
+- An hour without a counted run is reported as a **missing** check, not as UP.
 - The job summary of each run shows the tag, the status and the response time.
 - The result (number of checks, UP, DOWN, missing, with the list of failed or missing hours) is recorded as the NFR-2 health check log.
 
