@@ -7,11 +7,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import edu.mcbu.srr.infrastructure.DirectoryFixtures;
 import edu.mcbu.srr.infrastructure.ReservationJpaRepository;
+import edu.mcbu.srr.infrastructure.UserJpaRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -41,6 +44,18 @@ class ReservationApiTest {
 
     @Autowired
     private ReservationJpaRepository repository;
+
+    @Autowired
+    private UserJpaRepository users;
+
+    /**
+     * SRR-33: book only accepts rooms and users that exist. Rooms 1–3 are seeded study
+     * rooms ({@code SeedData}); the owner ids of these tests are stored here.
+     */
+    @BeforeEach
+    void saveOwners() {
+        DirectoryFixtures.students(users, 101L, 102L, 103L, 104L, 105L, 106L, 107L);
+    }
 
     @Test
     void createsReservationAndReturns201WithId() throws Exception {
