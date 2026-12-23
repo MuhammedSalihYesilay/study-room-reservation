@@ -24,8 +24,9 @@ public class Reservation {
     /** SRR-18 / SR-18: reservations use 30-minute slots (client review 2026-12-03). */
     static final Duration SLOT_LENGTH = Duration.ofMinutes(30);
 
-    private static final LocalTime OPENING_TIME = LocalTime.of(8, 0);
-    private static final LocalTime CLOSING_TIME = LocalTime.of(23, 0);
+    /** SR-2: opening hours; also used by {@link FreeSlotCalculator} (SR-15). */
+    static final LocalTime OPENING_TIME = LocalTime.of(8, 0);
+    static final LocalTime CLOSING_TIME = LocalTime.of(23, 0);
 
     private final LocalDateTime start;
     private final LocalDateTime end;

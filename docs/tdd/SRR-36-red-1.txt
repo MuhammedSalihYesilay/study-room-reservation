@@ -1,0 +1,23 @@
+Commit: 5069c02972e27ca81e8f6aaefbf7b44b740c6ed9 (tag tdd/SRR-36-red-1)
+Branch: feature/SRR-36-free-slots
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50771549030
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50771549030/job/156675223647
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR] Tests run: 7, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 0.021 s <<< FAILURE! -- in edu.mcbu.srr.domain.FreeSlotCalculatorTest
+[ERROR] Failures:
+[ERROR]   FreeSlotCalculatorTest.aReservationSplitsTheDayIntoTwoFreeIntervals:28 expected: <[TimeSlot[start=2026-12-24T08:00, end=2026-12-24T10:00], TimeSlot[start=2026-12-24T12:00, end=2026-12-24T23:00]]> but was: <[]>
+[ERROR]   FreeSlotCalculatorTest.adjacentReservationsLeaveNoEmptyIntervalBetweenThem:40 expected: <[TimeSlot[start=2026-12-24T08:00, end=2026-12-24T10:00], TimeSlot[start=2026-12-24T12:30, end=2026-12-24T23:00]]> but was: <[]>
+[ERROR]   FreeSlotCalculatorTest.freeIntervalsAreInTimeOrderWhenReservationsAreNot:46 expected: <[TimeSlot[start=2026-12-24T08:00, end=2026-12-24T09:30], TimeSlot[start=2026-12-24T11:00, end=2026-12-24T15:00], TimeSlot[start=2026-12-24T16:00, end=2026-12-24T23:00]]> but was: <[]>
+[ERROR]   FreeSlotCalculatorTest.reservationsAtOpeningAndClosingLeaveOnlyTheMiddleFree:34 expected: <[TimeSlot[start=2026-12-24T09:00, end=2026-12-24T22:00]]> but was: <[]>
+[ERROR]   FreeSlotCalculatorTest.reservationsOnAnotherDayDoNotCount:55 expected: <[TimeSlot[start=2026-12-24T08:00, end=2026-12-24T23:00]]> but was: <[]>
+[ERROR]   FreeSlotCalculatorTest.theWholeOpeningTimeIsFreeWithoutReservations:22 expected: <[TimeSlot[start=2026-12-24T08:00, end=2026-12-24T23:00]]> but was: <[]>
+[ERROR] Tests run: 67, Failures: 6, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-21T09:36:52Z
+
+Why this is a valid Red: the code compiles (the skeleton commit 2e904dd adds
+FreeSlotCalculator with freeSlots returning an empty list; its CI run 50771483047 is
+green). Six tests fail on assertions because no free interval was computed yet; the
+fully booked day passes because its expected result is the empty list.
