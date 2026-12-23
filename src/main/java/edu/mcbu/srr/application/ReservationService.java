@@ -7,8 +7,13 @@ import edu.mcbu.srr.domain.OverlapRule;
 import edu.mcbu.srr.domain.OverlapRule.TimeSlot;
 import edu.mcbu.srr.domain.Reservation;
 import edu.mcbu.srr.domain.ReservationStatus;
+import edu.mcbu.srr.domain.ResourceAccessRule;
 import edu.mcbu.srr.infrastructure.ReservationEntity;
 import edu.mcbu.srr.infrastructure.ReservationJpaRepository;
+import edu.mcbu.srr.infrastructure.ResourceEntity;
+import edu.mcbu.srr.infrastructure.ResourceJpaRepository;
+import edu.mcbu.srr.infrastructure.UserEntity;
+import edu.mcbu.srr.infrastructure.UserJpaRepository;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,6 +26,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class ReservationService {
 
     private final ReservationJpaRepository repository;
+    private final ResourceJpaRepository resources;
+    private final UserJpaRepository users;
     private final OverlapRule overlapRule = new OverlapRule();
     private final BookingWindowRule bookingWindowRule;
     private final ActiveReservationLimitRule activeReservationLimitRule;
@@ -38,9 +45,11 @@ public class ReservationService {
      */
     private final ReentrantLock bookingLock = new ReentrantLock();
 
-    public ReservationService(ReservationJpaRepository repository, Clock clock,
-            PlatformTransactionManager transactionManager) {
+    public ReservationService(ReservationJpaRepository repository, ResourceJpaRepository resources,
+            UserJpaRepository users, Clock clock, PlatformTransactionManager transactionManager) {
         this.repository = repository;
+        this.resources = resources;
+        this.users = users;
         this.bookingWindowRule = new BookingWindowRule(clock);
         this.activeReservationLimitRule = new ActiveReservationLimitRule(clock);
         this.transaction = new TransactionTemplate(transactionManager);
@@ -68,6 +77,7 @@ public class ReservationService {
     }
 
     private Long checkAndSave(long resourceId, long ownerId, LocalDateTime start, LocalDateTime end) {
+        requireRoleMayReserveResource(resourceId, ownerId);
         bookingWindowRule.requireWithinBookingWindow(start);
         Reservation candidate = new Reservation(start, end);
         List<TimeSlot> activeRoomSlots = repository
@@ -83,5 +93,18 @@ public class ReservationService {
                 .toList();
         activeReservationLimitRule.requireNoUnfinishedReservation(ownerActiveEnds);
         return repository.save(new ReservationEntity(candidate, resourceId, ownerId)).getId();
+    }
+
+    /**
+     * SRR-33 / SR-10 (v2): the role comes from the stored user and the type from the
+     * stored resource, never from the request. A resource or user that does not exist
+     * is rejected, because its type or role cannot be checked.
+     */
+    private void requireRoleMayReserveResource(long resourceId, long ownerId) {
+        ResourceEntity resource = resources.findById(resourceId)
+                .orElseThrow(() -> new IllegalArgumentException("Resource " + resourceId + " does not exist"));
+        UserEntity owner = users.findById(ownerId)
+                .orElseThrow(() -> new IllegalArgumentException("User " + ownerId + " does not exist"));
+        ResourceAccessRule.requireAllowed(owner.getRole(), resource.getType());
     }
 }
