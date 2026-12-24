@@ -41,6 +41,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 12 | Batuhan Tunç (Red), İbrahim Özel (Green), pair | SRR-21 | `ReservationConcurrencyTest` (20 rounds of two simultaneous requests for the same room and slot: one stored, one accepted, one rejected) | `tdd/SRR-21-red-1` | Green in CI, no refactor needed |
 | 13 | Şekip Yaman Arslan | SRR-36 | `FreeSlotCalculatorTest` (no reservation, one reservation, reservations at opening and closing, adjacent, unsorted, another day, fully booked); `RoomFreeSlotsApiTest` (free slots of a room with an active, a cancelled and another room's reservation; missing date) | `tdd/SRR-36-red-1`, `tdd/SRR-36-red-2` | Green, refactored; PR pending |
 | 14 | İbrahim Özel | SRR-33 | `ReservationRoleRuleTest` (through `ReservationService.book`: student and laboratory rejected and nothing stored; student and study room, academic staff and laboratory, administrator and laboratory accepted; unknown resource or user rejected); `SeedDataTest` (study rooms, laboratories and a user for every role exist at startup) | `tdd/SRR-33-red-1` | Green in CI, no refactor needed |
+| 15 | Umut Şahin | SRR-34 | `ReservationCancellationTest`, `CancellationRuleTest` (owner, cutoff, status and slot reuse) | `tdd/SRR-34-red-1` | [Green in CI (69/69)](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50803151083) |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -212,3 +213,13 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
   - Existing booking tests (`ReservationOverlapTest`, `ReservationActiveLimitTest`, `ReservationConcurrencyTest`, `ReservationApiTest`) used ids that did not exist. In Green they store their rooms and owners through the test helper `DirectoryFixtures`; their assertions did not change. `ReservationApiTest` uses the seeded study rooms 1–3.
   - Cycle number 14 follows #43 (SRR-36, cycle 13); it is renumbered if the merge order changes.
 - **Refactor:** none needed. The new check is one private method in `ReservationService`; the fixture code that four test classes need is already in one helper (`DirectoryFixtures`) instead of being repeated.
+
+### Cycle 15 — Owner cancellation
+
+- **Developer(s):** Umut Şahin
+- **Requirement / Jira ID:** SRR-34, UR-4, SR-12, SR-13, SR-8, NFR-4. Cycles 13 and 14 are reserved by #43 and #45.
+- **Test description:** With a fixed Europe/Istanbul clock at 09:30, the owner of a 10:00 reservation calls `POST /api/reservations/{id}/cancel?userId=7`. Expect HTTP 200, the cancellation status and a persisted CANCELLED row.
+- **Red:** [8a70c7f](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/8a70c7f627cc34aad3696a0b965204a8bd46dafb), tag `tdd/SRR-34-red-1`, [Red CI](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50802808021), [local output](tdd/SRR-34-red-1.txt), 61 tests, one failed assertion and no errors. The request returned 404 instead of 200 because there was no cancellation handler.
+- **Green:** [7b4bc01](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/7b4bc019a0bbb02aeb2914e60e300c8d7466f4dc), [Green CI](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50803035381), [local output](tdd/SRR-34-green.txt), 61 passed. The server reads the request time from its Clock. The service locks the row for update and checks ownership and notice before changing its status inside the transaction.
+- **Regression tests added after Green:** [69 passed](tdd/SRR-34-regression.txt). Covered 45 and 20 minutes, one second past the cutoff, cancellation at start, another user, unknown id, repeat cancellation and rebooking after cancellation. Seed-compatible IDs are room 1 and students 7 and 8.
+- **Refactor:** Kept the policy separate from persistence. No further refactoring was needed. The caller supplies the user id as in the prototype booking API. Administrator cancellation is tracked in SRR-32.

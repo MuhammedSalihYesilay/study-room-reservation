@@ -2,6 +2,7 @@ package edu.mcbu.srr.application;
 
 import edu.mcbu.srr.domain.ActiveReservationLimitRule;
 import edu.mcbu.srr.domain.BookingWindowRule;
+import edu.mcbu.srr.domain.CancellationRule;
 import edu.mcbu.srr.domain.OverlapRule;
 import edu.mcbu.srr.domain.OverlapRule.TimeSlot;
 import edu.mcbu.srr.domain.Reservation;
@@ -31,6 +32,8 @@ public class ReservationService {
     private final BookingWindowRule bookingWindowRule;
     private final ActiveReservationLimitRule activeReservationLimitRule;
     private final TransactionTemplate transaction;
+    private final Clock clock;
+    private final CancellationRule cancellationRule = new CancellationRule();
 
     /**
      * SRR-21 / SR-9: one booking at a time, so the checks and the insert of two
@@ -50,6 +53,18 @@ public class ReservationService {
         this.bookingWindowRule = new BookingWindowRule(clock);
         this.activeReservationLimitRule = new ActiveReservationLimitRule(clock);
         this.transaction = new TransactionTemplate(transactionManager);
+        this.clock = clock;
+    }
+
+    public ReservationStatus cancel(long reservationId, long userId) {
+        LocalDateTime requestedAt = LocalDateTime.now(clock);
+        return transaction.execute(status -> {
+            ReservationEntity row = repository.findForUpdateById(reservationId)
+                    .orElseThrow(() -> new IllegalArgumentException("Rezervasyon bulunamadı."));
+            cancellationRule.requireAllowed(userId, row.getOwnerId(), row.getStartTime(), requestedAt);
+            row.cancel();
+            return row.getStatus();
+        });
     }
 
     public Long book(long resourceId, long ownerId, LocalDateTime start, LocalDateTime end) {
