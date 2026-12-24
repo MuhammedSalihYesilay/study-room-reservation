@@ -107,7 +107,7 @@ class ReservationApiTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.error").value("Conflict"))
-                .andExpect(jsonPath("$.message", containsString("already has a reservation")));
+                .andExpect(jsonPath("$.message", containsString("dolu")));
     }
 
     /** SR-9, SC-2: the request that loses the slot gets the same answer as a later overlapping one. */
@@ -156,10 +156,10 @@ class ReservationApiTest {
 
         postReservation(body(3L, 106L, yesterday.atTime(10, 0), yesterday.atTime(12, 0)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("past")));
+                .andExpect(jsonPath("$.message", containsString("Geçmiş")));
         postReservation(body(3L, 107L, eightDaysAhead.atTime(10, 0), eightDaysAhead.atTime(12, 0)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("7 days ahead")));
+                .andExpect(jsonPath("$.message", containsString("7 gün")));
 
         assertEquals(countBefore, repository.count());
     }
