@@ -113,7 +113,7 @@ Each runner is disposable. Recovery verifies that the earlier version can start 
 
 ### Recovery drill · 21 December 2026
 
-Only `v0.1.0` existed. We rehearsed redeployment of that known-good version without manufacturing a failed release. A downgrade between two published versions remains untested.
+Only `v0.1.0` existed. We rehearsed redeployment of that known-good version without manufacturing a failed release. The two-version drill is recorded below.
 
 | Check | Evidence | Result (Europe/Istanbul) |
 |---|---|---|
@@ -121,3 +121,14 @@ Only `v0.1.0` existed. We rehearsed redeployment of that known-good version with
 | Re-run only deploy-test-env | [Release 50775456227, attempt 2](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50775456227/job/156773825814) | 15:29:12 · UP after 6 s |
 
 Both jobs ran `ghcr.io/muhammedsalihyesilay/study-room-reservation:v0.1.0` with PostgreSQL 16. The release commit was [2f5d961](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/2f5d961a541df4cf95f92d178f1422d1ef3c0fa4).
+
+### Rollback drill · 24 December 2026
+
+The scheduled check confirmed a healthy `v0.2.0`. For this planned drill we verified the previous tag and its GHCR image, then re-ran only `deploy-test-env` from the original `v0.1.0` release. Neither release failed. No image was rebuilt or published.
+
+| Step | Release commit | Job log | Health (Europe/Istanbul) |
+|---|---|---|---|
+| Baseline · `v0.2.0` | [05419a0](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/05419a01bf6ba07498c43f9804bdb0d5913a9d09) | [Hourly check](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51651260921/job/159657616969) | 22:17:41 · UP after 8 s |
+| Recovery · `v0.1.0` | [2f5d961](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/2f5d961a541df4cf95f92d178f1422d1ef3c0fa4) | [Release, attempt 3](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50775456227/job/159659621450) | 22:21:39 · UP after 6 s |
+
+Both logs show the expected application image tag, healthy PostgreSQL 16 and `{"status":"UP"}`. Each job used a fresh database on a separate runner. The drill verified recovery with the previous image. Data restoration and in-place schema downgrade were outside its scope. Scheduled checks continue to select `v0.2.0` as the latest release.
