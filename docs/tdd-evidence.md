@@ -44,6 +44,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 15 | Umut Şahin | SRR-34 | `ReservationCancellationTest`, `CancellationRuleTest` (owner, cutoff, status and slot reuse) | `tdd/SRR-34-red-1` | [Green in CI (69/69)](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50803151083) |
 | 16 | Batuhan Tunç | SRR-35 | `ReservationApiTest` (overlap and the loser of two simultaneous requests: 409; second active reservation of a user: 400); `ReservationErrorMessagesTest` (Turkish message for every rejected reservation request) | `tdd/SRR-35-red-1`, `tdd/SRR-35-red-2` | Green in CI (101/101), refactor inside Green |
 | 17 | Batuhan Tunç | SRR-32 | `ReservationCancellationTest` (administrator cancels another user's reservation at its start time and after it started; not twice; academic staff cannot) | `tdd/SRR-32-red-1` | Green in CI (105/105), no refactor needed |
+| 18 | Batuhan Tunç | SRR-46 | `ReservationListApiTest` (administrator sees active and cancelled reservations of all users in start order; academic staff, a student and an unknown user are rejected) | `tdd/SRR-46-red-1` | Green in CI (109/109), no refactor needed |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -252,3 +253,14 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Green:** commit [d8b5d5b](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/d8b5d5bfd9c8757453e2ea27ca2fcd7572dc43f8), passing output [CI run 51599832646](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51599832646) — 105 tests, 0 failures. `ReservationService.cancel` skips `CancellationRule` (owner and 30 minutes) when the stored role of the requester is `ADMINISTRATOR`. The row lock and the "already cancelled" check stay the same for everyone.
 - **Design note:** the role is read from the stored user, never from the request (as in cycle 14). There is no login yet, so `userId` still identifies the requester.
 - **Refactor:** none needed; the role check is one private method.
+
+### Cycle 18 — The administrator lists all reservations
+
+- **Developer(s):** Batuhan Tunç
+- **Requirement / Jira ID:** SRR-46, SR-14 (listing part; cycle 17 covers the cancellation part), UR-5 (client interview 2026-11-25: only the administrator role can view all reservations).
+- **Test description:** `ReservationListApiTest` calls `GET /api/reservations?userId=<id>` with its own database and the seeded users. The administrator gets the reservations of all users, active and cancelled, ordered by start time, each with id, resource, owner, start, end and status. Academic staff, a student and an unknown user get 400 with a Turkish message (NFR-4).
+- **Red:** commit [c70e0c9](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/c70e0c9d09eec93ee0f1a8044c1bec4847e450d5), tag `tdd/SRR-46-red-1`, failure output [CI run 51600882331](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51600882331) and [`docs/tdd/SRR-46-red-1.txt`](tdd/SRR-46-red-1.txt) — 109 tests, 4 failures, 0 errors.
+- **Why the failure shows missing behavior:** the answer was 405, because only `POST` used this path.
+- **Green:** commit [05e77ed](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/05e77ed582ff21b82b449da4a5066836e380deab), passing output [CI run 51601070834](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51601070834) — 109 tests, 0 failures. `ReservationService.listAll` uses the same role check as `cancel` (cycle 17), then reads all rows in start order.
+- **Design note:** cancelled reservations are included, because the requirement says "all reservations"; the `status` field tells them apart.
+- **Refactor:** none needed; the role check from cycle 17 is reused.
