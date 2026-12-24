@@ -102,9 +102,9 @@ public class ReservationService {
      */
     private void requireRoleMayReserveResource(long resourceId, long ownerId) {
         ResourceEntity resource = resources.findById(resourceId)
-                .orElseThrow(() -> new IllegalArgumentException("Resource " + resourceId + " does not exist"));
+                .orElseThrow(() -> new IllegalArgumentException("Oda veya laboratuvar bulunamadı."));
         UserEntity owner = users.findById(ownerId)
-                .orElseThrow(() -> new IllegalArgumentException("User " + ownerId + " does not exist"));
+                .orElseThrow(() -> new IllegalArgumentException("Kullanıcı bulunamadı."));
         ResourceAccessRule.requireAllowed(owner.getRole(), resource.getType());
     }
 }
