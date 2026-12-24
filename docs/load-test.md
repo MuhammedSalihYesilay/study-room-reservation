@@ -28,4 +28,4 @@ The test environment is Docker Compose on a GitHub-hosted runner (see `docs/depl
 
 | Date | Tag | Run | Requests | p(95) | Result |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-24 | v0.2.0 | [51620231005](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51620231005) | 500 (all 201) | 484 ms (median 246 ms, max 672 ms) | Passed (limit 2000 ms) |
