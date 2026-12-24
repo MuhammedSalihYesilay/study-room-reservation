@@ -11,7 +11,7 @@ public final class OverlapRule {
         for (TimeSlot slot : activeRoomSlots) {
             if (candidate.getStart().isBefore(slot.end())
                     && slot.start().isBefore(candidate.getEnd())) {
-                throw new IllegalArgumentException(
+                throw new ReservationConflictException(
                         "The room already has a reservation from " + slot.start()
                                 + " to " + slot.end());
             }
