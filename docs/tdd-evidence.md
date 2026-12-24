@@ -43,6 +43,7 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 | 14 | İbrahim Özel | SRR-33 | `ReservationRoleRuleTest` (through `ReservationService.book`: student and laboratory rejected and nothing stored; student and study room, academic staff and laboratory, administrator and laboratory accepted; unknown resource or user rejected); `SeedDataTest` (study rooms, laboratories and a user for every role exist at startup) | `tdd/SRR-33-red-1` | Green in CI, no refactor needed |
 | 15 | Umut Şahin | SRR-34 | `ReservationCancellationTest`, `CancellationRuleTest` (owner, cutoff, status and slot reuse) | `tdd/SRR-34-red-1` | [Green in CI (69/69)](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/50803151083) |
 | 16 | Batuhan Tunç | SRR-35 | `ReservationApiTest` (overlap and the loser of two simultaneous requests: 409; second active reservation of a user: 400); `ReservationErrorMessagesTest` (Turkish message for every rejected reservation request) | `tdd/SRR-35-red-1`, `tdd/SRR-35-red-2` | Green in CI (101/101), refactor inside Green |
+| 17 | Batuhan Tunç | SRR-32 | `ReservationCancellationTest` (administrator cancels another user's reservation at its start time and after it started; not twice; academic staff cannot) | `tdd/SRR-32-red-1` | Green in CI (105/105), no refactor needed |
 
 ### Cycle 1 — Reject a reservation whose start is not before its end
 
@@ -240,3 +241,14 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
   - The losing simultaneous request needs no extra code: inside the booking lock (decision 0002) it sees the stored reservation and fails the overlap check.
   - Four older assertions on English texts (`ReservationApiTest`, `ReservationOpeningHoursTest`) were changed to the Turkish texts in Red 2; the rules they check did not change.
 - **Refactor:** `ApiError.badRequest` became `ApiError.of(status, message)` in Green 1, so the 400 and 409 answers are built in one place. Nothing else was needed.
+
+### Cycle 17 — The administrator cancels any reservation at any time
+
+- **Developer(s):** Batuhan Tunç
+- **Requirement / Jira ID:** SRR-32, SR-14 (cancellation part), UR-5, DT-1 (client interview 2026-11-25; client feedback 2026-12-03).
+- **Test description:** `ReservationCancellationTest` (fixed Europe/Istanbul clock at 09:30), through `POST /api/reservations/{id}/cancel?userId=1` with the seeded administrator. The administrator cancels a student's reservation at its start time (09:30) and another one that started at 09:00; a reservation that is already cancelled is rejected with its own message. Academic staff still cannot cancel another user's reservation.
+- **Red:** commit [051ff30](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/051ff30f87c425ad18591e1832fb50db78d01463), tag `tdd/SRR-32-red-1`, failure output [CI run 51599633220](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51599633220) and [`docs/tdd/SRR-32-red-1.txt`](tdd/SRR-32-red-1.txt) — 105 tests, 3 failures, 0 errors.
+- **Why the failure shows missing behavior:** the administrator was treated like any other user who is not the owner. The test for academic staff passed in Red; it guards that only the administrator gets the authority.
+- **Green:** commit [d8b5d5b](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/d8b5d5bfd9c8757453e2ea27ca2fcd7572dc43f8), passing output [CI run 51599832646](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51599832646) — 105 tests, 0 failures. `ReservationService.cancel` skips `CancellationRule` (owner and 30 minutes) when the stored role of the requester is `ADMINISTRATOR`. The row lock and the "already cancelled" check stay the same for everyone.
+- **Design note:** the role is read from the stored user, never from the request (as in cycle 14). There is no login yet, so `userId` still identifies the requester.
+- **Refactor:** none needed; the role check is one private method.

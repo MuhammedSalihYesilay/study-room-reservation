@@ -122,7 +122,7 @@ sequenceDiagram
 | Owner check | SR-13 |
 | 30-minute limit | UR-4, SR-12 (exactly 30 minutes before the start is allowed) |
 | Cancelled slot is free again | SR-8 |
-| Administrator variant | UR-5, SR-14 |
+| Administrator variant | UR-5, SR-14 (SRR-32): `cancel` skips the owner check and the 30-minute limit when the stored role is administrator |
 | Rejection messages | UR-6, NFR-4 |
 
 Cancelling a reservation that does not exist or is already cancelled is not specified in requirements table v1; it is left to the REST API design (SRR-11).
