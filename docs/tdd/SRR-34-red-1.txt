@@ -1,0 +1,6 @@
+Local Maven verify (2026-12-21), selected output
+[ERROR] edu.mcbu.srr.api.ReservationCancellationTest.ownerCanCancelExactlyThirtyMinutesBeforeStart -- Time elapsed: 0.025 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+[ERROR]   ReservationCancellationTest.ownerCanCancelExactlyThirtyMinutesBeforeStart:62 Status expected:<200> but was:<404>
+[ERROR] Tests run: 61, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

@@ -16,7 +16,7 @@ public final class ResourceAccessRule {
 
     public static void requireAllowed(Role role, ResourceType type) {
         if (role == Role.STUDENT && type == ResourceType.LABORATORY) {
-            throw new IllegalArgumentException("A student cannot reserve a laboratory");
+            throw new IllegalArgumentException("Öğrenciler laboratuvar rezervasyonu yapamaz.");
         }
     }
 }
