@@ -16,6 +16,9 @@ public interface ReservationJpaRepository extends JpaRepository<ReservationEntit
 
     List<ReservationEntity> findByResourceIdAndStatus(Long resourceId, ReservationStatus status);
 
+    /** SRR-46 / SR-14: every reservation, active or cancelled, in start order. */
+    List<ReservationEntity> findAllByOrderByStartTimeAscIdAsc();
+
     /** SRR-31 / SR-21: the reservations of one user with the given status. */
     List<ReservationEntity> findByOwnerIdAndStatus(Long ownerId, ReservationStatus status);
 }
