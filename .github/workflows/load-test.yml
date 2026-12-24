@@ -3,9 +3,14 @@ name: Load test (NFR-1)
 # SRR-37 / NFR-1: with 50 simulated users sending reservation requests at the same time,
 # each create-reservation request is answered within 2 seconds (95th percentile), on the
 # test deployment with at least 100 existing reservations.
-# Started by hand only, so it never runs at the same time as the hourly NFR-2 check on
-# the same runner (each workflow run gets its own runner anyway).
+# Started by hand with a release tag. It also runs in a pull request that changes the load
+# test itself, because GitHub can start a workflow by hand only after it is on main.
+# Every run gets its own runner, so it does not disturb the hourly NFR-2 check.
 on:
+  pull_request:
+    paths:
+      - 'load-test/**'
+      - '.github/workflows/load-test.yml'
   workflow_dispatch:
     inputs:
       tag:
@@ -21,9 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      TAG: ${{ inputs.tag }}
+      # Pull requests have no input, so they test the first release that contains SRR-33.
+      TAG: ${{ inputs.tag || 'v0.2.0' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Deploy the release to the test environment and keep it running
         env:
@@ -38,7 +44,7 @@ jobs:
 
       - name: Run k6 (50 virtual users, 10 requests each)
         run: |
-          docker run --rm --network host \
+          docker run --rm --network host --user "$(id -u):$(id -g)" \
             -v "$PWD/load-test:/scripts" \
             -e BASE_URL=http://localhost:8080 \
             grafana/k6:1.0.0 run --summary-export /scripts/summary.json /scripts/create-reservations.js
@@ -67,9 +73,9 @@ jobs:
 
       - name: Keep the k6 summary
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: nfr-1-k6-summary-${{ inputs.tag }}
+          name: nfr-1-k6-summary-${{ env.TAG }}
           path: load-test/summary.json
           if-no-files-found: ignore
 

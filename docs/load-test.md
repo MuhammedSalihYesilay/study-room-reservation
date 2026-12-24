@@ -4,7 +4,7 @@ Jira: SRR-37. Requirement NFR-1 (`docs/requirements/requirements.md`): *with 50 
 
 ## How it runs
 
-The test environment is Docker Compose on a GitHub-hosted runner (see `docs/deployment.md`), so the load test runs in its own workflow, `.github/workflows/load-test.yml`. It is started by hand (**Actions → Load test (NFR-1) → Run workflow**) with a release tag. The tag must contain SRR-33 (seeded rooms and users), so `v0.1.0` cannot be used.
+The test environment is Docker Compose on a GitHub-hosted runner (see `docs/deployment.md`), so the load test runs in its own workflow, `.github/workflows/load-test.yml`. It is started by hand (**Actions → Load test (NFR-1) → Run workflow**) with a release tag. It also runs with `v0.2.0` in a pull request that changes the load test, because GitHub can start a workflow by hand only after it is on `main`. The tag must contain SRR-33 (seeded rooms and users), so `v0.1.0` cannot be used.
 
 | Step | What happens |
 |---|---|
@@ -17,7 +17,7 @@ The test environment is Docker Compose on a GitHub-hosted runner (see `docs/depl
 ## Pass criterion
 
 - k6 threshold `http_req_duration{name:create-reservation}: p(95) < 2000 ms`, so the run is red when NFR-1 is not met.
-- Every request must return 201 (`checks: rate == 1.0`); a rejected request means the test data is wrong, not that the system is slow.
+- Every request must return 201 (`checks: rate == 1.0`); a rejected request (400, or 409 for an occupied slot since SRR-35) means the test data is wrong, not that the system is slow.
 
 ## Notes
 
