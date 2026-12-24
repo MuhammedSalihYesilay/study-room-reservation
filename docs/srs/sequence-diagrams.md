@@ -39,7 +39,7 @@ sequenceDiagram
         Repo-->>S: Active reservations of the resource
         alt An active reservation overlaps (SR-6)
             S-->>C: Rejected (overlap)
-            C-->>U: Rejection with a Turkish message (NFR-4)
+            C-->>U: 409 Conflict with a Turkish message (NFR-4)
             Note over U,DB: Existing reservation is kept, no new reservation is created
         else No overlap (adjacent intervals allowed, SR-7, cancelled ones ignored, SR-8)
             S->>Repo: findByOwnerIdAndStatus(ownerId, ACTIVE)
@@ -71,7 +71,7 @@ sequenceDiagram
 | Overlap check (10–15) | SR-6, SR-7, SR-8 (`OverlapRule`, #35) |
 | One active reservation per user (16–21) | SR-21, CR-2 (`ActiveReservationLimitRule`, #36) |
 | Save (22–27) | SR-16; SR-9 because steps 3–27 run inside the booking lock (#40) |
-| Rejection messages | UR-6, NFR-4 |
+| Rejection messages | UR-6, NFR-4 (SRR-35); 409 for an overlap, also for the losing simultaneous request (SR-9), 400 for the other rules |
 
 Simultaneous requests (SR-9) are handled by one application lock (SRR-21, #40, decision `docs/decisions/0002-booking-lock-for-simultaneous-requests.md`): `book` takes the lock, runs the checks and the insert in one transaction and commits before it releases the lock, so a second request sees the first reservation. The lock holds within one application instance; the decision record says when it must be replaced by a database lock.
 

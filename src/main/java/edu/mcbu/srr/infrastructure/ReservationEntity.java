@@ -73,6 +73,13 @@ public class ReservationEntity {
         return endTime;
     }
 
+    public void cancel() {
+        if (status != ReservationStatus.ACTIVE) {
+            throw new IllegalArgumentException("Rezervasyon zaten iptal edilmiş.");
+        }
+        status = ReservationStatus.CANCELLED;
+    }
+
     public ReservationStatus getStatus() {
         return status;
     }

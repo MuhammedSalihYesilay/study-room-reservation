@@ -31,14 +31,14 @@ public final class BookingWindowRule {
 
     private static void requireNotInPast(LocalDateTime start, LocalDateTime now) {
         if (start.isBefore(now)) {
-            throw new IllegalArgumentException("A reservation cannot start in the past: " + start);
+            throw new IllegalArgumentException("Geçmiş bir saat için rezervasyon yapılamaz.");
         }
     }
 
     private static void requireNotTooFarAhead(LocalDateTime start, LocalDateTime now) {
         if (start.isAfter(now.plusDays(MAX_DAYS_AHEAD))) {
-            throw new IllegalArgumentException("A reservation cannot start more than "
-                    + MAX_DAYS_AHEAD + " days ahead: " + start);
+            throw new IllegalArgumentException("Rezervasyon en fazla "
+                    + MAX_DAYS_AHEAD + " gün sonrası için yapılabilir.");
         }
     }
 }
