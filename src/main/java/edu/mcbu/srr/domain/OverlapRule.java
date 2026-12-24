@@ -15,7 +15,7 @@ public final class OverlapRule {
             if (candidate.getStart().isBefore(slot.end())
                     && slot.start().isBefore(candidate.getEnd())) {
                 throw new ReservationConflictException(
-                        "Bu oda " + slot.start().format(HOUR_MINUTE) + "–"
+                        "Seçilen yer " + slot.start().format(HOUR_MINUTE) + "–"
                                 + slot.end().format(HOUR_MINUTE) + " saatleri arasında dolu.");
             }
         }
