@@ -26,8 +26,8 @@ public final class ActiveReservationLimitRule {
         LocalDateTime requestTime = LocalDateTime.now(clock);
         for (LocalDateTime end : activeReservationEnds) {
             if (hasNotEnded(end, requestTime)) {
-                throw new IllegalArgumentException("A user can have only one active reservation at a time"
-                        + " (SR-21); the current one ends at " + end);
+                throw new IllegalArgumentException("Zaten aktif bir rezervasyonunuz var."
+                        + " Yeni rezervasyon için bitmesini bekleyin veya iptal edin.");
             }
         }
     }

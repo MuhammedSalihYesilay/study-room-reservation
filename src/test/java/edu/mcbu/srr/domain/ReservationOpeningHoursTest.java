@@ -39,7 +39,7 @@ class ReservationOpeningHoursTest {
     void rejectsAReservationSpanningClosedHoursOvernight() {
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
                 () -> new Reservation(at(22, 0), at(9, 0).plusDays(1)));
-        assertTrue(error.getMessage().contains("opening hours"), error::getMessage);
+        assertTrue(error.getMessage().contains("08:00–23:00"), error::getMessage);
     }
 
     private static LocalDateTime at(int hour, int minute) {

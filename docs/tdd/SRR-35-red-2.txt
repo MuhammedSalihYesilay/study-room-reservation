@@ -1,0 +1,29 @@
+Commit: f1b0b19fa4f1d7eb6396ac515efe227306c7ca2e (tag tdd/SRR-35-red-2)
+Branch: feature/SRR-35-conflict-409-turkish-messages
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51596466669
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51596466669/job/159474313344
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR]   ReservationApiTest.returns400AndStoresNothingWhenStartIsOutsideBookingWindow:159 JSON path "$.message"
+[ERROR]   ReservationApiTest.returns409WhenRoomSlotOverlaps:110 JSON path "$.message"
+[ERROR]   ReservationErrorMessagesTest.namesTheBrokenTimeRuleInTurkish:85->expectBadRequest:138 JSON path "$.message" expected:<Başlangıç saati bitiş saatinden önce olmalıdır.> but was:<Reservation start (2026-12-25T12:00) must be before its end (2026-12-25T10:00)>
+[ERROR]   ReservationErrorMessagesTest.namesTheBrokenTimeRuleInTurkish:85->expectBadRequest:138 JSON path "$.message" expected:<Rezervasyon aynı gün içinde 08:00–23:00 saatleri arasında olmalıdır.> but was:<Reservation must be within daily opening hours (08:00–23:00)>
+[ERROR]   ReservationErrorMessagesTest.namesTheBrokenTimeRuleInTurkish:85->expectBadRequest:138 JSON path "$.message" expected:<Rezervasyon en fazla 4 saat olabilir.> but was:<Reservation from 2026-12-25T10:00 to 2026-12-25T15:00 is longer than the maximum of 4 hours>
+[ERROR]   ReservationErrorMessagesTest.namesTheBrokenTimeRuleInTurkish:85->expectBadRequest:138 JSON path "$.message" expected:<Rezervasyon en az 1 saat olmalıdır.> but was:<Reservation from 2026-12-25T10:00 to 2026-12-25T10:30 is shorter than the minimum of 1 hour>
+[ERROR]   ReservationErrorMessagesTest.namesTheBrokenTimeRuleInTurkish:85->expectBadRequest:138 JSON path "$.message" expected:<Rezervasyon tam veya buçuklu saatlerde başlamalı ve bitmelidir.> but was:<Reservation from 2026-12-25T10:15 to 2026-12-25T11:15 must start and end on a full or half hour (30-minute slots)>
+[ERROR]   ReservationErrorMessagesTest.namesTheBrokenTimeRuleInTurkish:85->expectBadRequest:138 JSON path "$.message" expected:<Geçmiş bir saat için rezervasyon yapılamaz.> but was:<A reservation cannot start in the past: 2026-12-23T10:00>
+[ERROR]   ReservationErrorMessagesTest.namesTheBrokenTimeRuleInTurkish:85->expectBadRequest:138 JSON path "$.message" expected:<Rezervasyon en fazla 7 gün sonrası için yapılabilir.> but was:<A reservation cannot start more than 7 days ahead: 2027-01-01T10:00>
+[ERROR]   ReservationErrorMessagesTest.namesTheMissingField:125->expectBadRequest:138 JSON path "$.message" expected:<Eksik alan: resourceId> but was:<resourceId must not be null>
+[ERROR]   ReservationErrorMessagesTest.namesTheOccupiedTimeOfTheRoomInTurkish:95 JSON path "$.message" expected:<Bu oda 10:00–12:00 saatleri arasında dolu.> but was:<The room already has a reservation from 2026-12-25T10:00 to 2026-12-25T12:00>
+[ERROR]   ReservationErrorMessagesTest.saysThatStudentsCannotReserveLaboratories:109->expectBadRequest:138 JSON path "$.message" expected:<Öğrenciler laboratuvar rezervasyonu yapamaz.> but was:<A student cannot reserve a laboratory>
+[ERROR]   ReservationErrorMessagesTest.saysThatTheOwnerAlreadyHasAnActiveReservation:103->expectBadRequest:138 JSON path "$.message" expected:<Zaten aktif bir rezervasyonunuz var. Yeni rezervasyon için bitmesini bekleyin veya iptal edin.> but was:<A user can have only one active reservation at a time (SR-21); the current one ends at 2026-12-25T15:00>
+[ERROR]   ReservationErrorMessagesTest.saysThatTheRequestBodyIsMalformed:132->expectBadRequest:138 JSON path "$.message" expected:<İstek gövdesi eksik veya hatalı.> but was:<Request body is missing or malformed>
+[ERROR]   ReservationErrorMessagesTest.saysThatTheResourceDoesNotExist:115->expectBadRequest:138 JSON path "$.message" expected:<Oda veya laboratuvar bulunamadı.> but was:<Resource 999999 does not exist>
+[ERROR]   ReservationErrorMessagesTest.saysThatTheUserDoesNotExist:120->expectBadRequest:138 JSON path "$.message" expected:<Kullanıcı bulunamadı.> but was:<User 999999 does not exist>
+[ERROR] Tests run: 101, Failures: 16, Errors: 0, Skipped: 0
+[INFO] Finished at: 2026-12-24T13:38:57Z
+
+Why this is a valid Red: the code compiles and every rejected request already gets the right
+status code. The tests fail on assertions about the message only: the messages are in English
+(or the default text of the validation library), while NFR-4 and UR-6 require Turkish.

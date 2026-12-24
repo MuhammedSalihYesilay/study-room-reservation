@@ -1,0 +1,18 @@
+Commit: 6e7784e583709e4c9b0131a58d6f3a09d47b0086 (tag tdd/SRR-35-red-1)
+Branch: feature/SRR-35-conflict-409-turkish-messages
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51595405812
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51595405812/job/159470764454
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR]   ReservationApiTest.returns409ToTheLoserOfTwoSimultaneousRequests:133 HTTP statuses in round 0 ==> expected: <[201, 409]> but was: <[201, 400]>
+[ERROR]   ReservationApiTest.returns409WhenRoomSlotOverlaps:107 Status expected:<409> but was:<400>
+[ERROR] Tests run: 87, Failures: 2, Errors: 0, Skipped: 0
+[INFO] Finished at: 2026-12-24T13:32:27Z
+
+Why this is a valid Red: the code compiles and the tests use only the existing
+POST /api/reservations. They fail on assertions, not on an error: the overlapping request
+and the losing simultaneous request are rejected, but as 400 like every other broken rule.
+The separate 409 answer for a conflict (Sprint 2 Review, decision 5) is missing.
+The new test for SR-21 (the owner already has an active reservation: 400) passes in Red; it
+only guards that the 409 is not given to other rules.

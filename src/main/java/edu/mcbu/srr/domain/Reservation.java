@@ -24,8 +24,9 @@ public class Reservation {
     /** SRR-18 / SR-18: reservations use 30-minute slots (client review 2026-12-03). */
     static final Duration SLOT_LENGTH = Duration.ofMinutes(30);
 
-    private static final LocalTime OPENING_TIME = LocalTime.of(8, 0);
-    private static final LocalTime CLOSING_TIME = LocalTime.of(23, 0);
+    /** SR-2: opening hours; also used by {@link FreeSlotCalculator} (SR-15). */
+    static final LocalTime OPENING_TIME = LocalTime.of(8, 0);
+    static final LocalTime CLOSING_TIME = LocalTime.of(23, 0);
 
     private final LocalDateTime start;
     private final LocalDateTime end;
@@ -43,33 +44,31 @@ public class Reservation {
     /** SRR-9: the start of a reservation must be before its end. */
     private static void requireStartBeforeEnd(LocalDateTime start, LocalDateTime end) {
         if (!start.isBefore(end)) {
-            throw new IllegalArgumentException(
-                    "Reservation start (" + start + ") must be before its end (" + end + ")");
+            throw new IllegalArgumentException("Başlangıç saati bitiş saatinden önce olmalıdır.");
         }
     }
 
     /** SRR-8: a reservation cannot be longer than 4 hours. */
     private static void requireMaxDuration(LocalDateTime start, LocalDateTime end) {
         if (Duration.between(start, end).compareTo(MAX_DURATION) > 0) {
-            throw new IllegalArgumentException("Reservation from " + start + " to " + end
-                    + " is longer than the maximum of " + MAX_DURATION.toHours() + " hours");
+            throw new IllegalArgumentException(
+                    "Rezervasyon en fazla " + MAX_DURATION.toHours() + " saat olabilir.");
         }
     }
 
     /** SRR-14: a reservation cannot be shorter than 1 hour. */
     private static void requireMinDuration(LocalDateTime start, LocalDateTime end) {
         if (Duration.between(start, end).compareTo(MIN_DURATION) < 0) {
-            throw new IllegalArgumentException("Reservation from " + start + " to " + end
-                    + " is shorter than the minimum of " + MIN_DURATION.toHours() + " hour");
+            throw new IllegalArgumentException(
+                    "Rezervasyon en az " + MIN_DURATION.toHours() + " saat olmalıdır.");
         }
     }
 
     /** SRR-18 / SR-18: a reservation starts and ends on a full or half hour (client review 2026-12-03). */
     private static void requireHalfHourSlots(LocalDateTime start, LocalDateTime end) {
         if (!isOnSlotBoundary(start) || !isOnSlotBoundary(end)) {
-            throw new IllegalArgumentException("Reservation from " + start + " to " + end
-                    + " must start and end on a full or half hour ("
-                    + SLOT_LENGTH.toMinutes() + "-minute slots)");
+            throw new IllegalArgumentException(
+                    "Rezervasyon tam veya buçuklu saatlerde başlamalı ve bitmelidir.");
         }
     }
 
@@ -83,7 +82,7 @@ public class Reservation {
                 || start.toLocalTime().isBefore(OPENING_TIME)
                 || end.toLocalTime().isAfter(CLOSING_TIME)) {
             throw new IllegalArgumentException(
-                    "Reservation must be within daily opening hours (08:00–23:00)");
+                    "Rezervasyon aynı gün içinde " + OPENING_TIME + "–" + CLOSING_TIME + " saatleri arasında olmalıdır.");
         }
     }
 
