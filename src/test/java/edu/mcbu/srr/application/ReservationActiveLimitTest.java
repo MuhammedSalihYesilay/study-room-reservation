@@ -7,11 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import edu.mcbu.srr.domain.Reservation;
 import edu.mcbu.srr.domain.ReservationStatus;
 import edu.mcbu.srr.infrastructure.ReservationEntity;
+import edu.mcbu.srr.infrastructure.DirectoryFixtures;
 import edu.mcbu.srr.infrastructure.ReservationJpaRepository;
+import edu.mcbu.srr.infrastructure.ResourceJpaRepository;
+import edu.mcbu.srr.infrastructure.UserJpaRepository;
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -47,6 +51,19 @@ class ReservationActiveLimitTest {
 
     @Autowired
     private EntityManager entityManager;
+
+    @Autowired
+    private ResourceJpaRepository resources;
+
+    @Autowired
+    private UserJpaRepository users;
+
+    /** SRR-33: book only accepts rooms and users that exist. */
+    @BeforeEach
+    void saveRoomsAndUsers() {
+        DirectoryFixtures.studyRooms(resources, ROOM, OTHER_ROOM);
+        DirectoryFixtures.students(users, OWNER, OTHER_OWNER);
+    }
 
     @Test
     void rejectsARequestWhileTheUsersReservationIsRunningAndStoresNothing() {

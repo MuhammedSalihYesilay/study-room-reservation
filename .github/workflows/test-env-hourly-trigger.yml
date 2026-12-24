@@ -1,0 +1,94 @@
+name: Test environment hourly trigger
+
+# SRR-45 / NFR-2: fallback for scheduled runs of "Test environment health" that GitHub
+# delays or drops (21–23 Dec 2026: 2 of 23 expected scheduled runs started).
+#
+# Start it once by hand (Actions → Test environment hourly trigger → Run workflow, branch main).
+# The job waits until minute 17 of every hour from 08:17 to 23:17 Europe/Istanbul and starts
+# "Test environment health" with workflow_dispatch. Before the 6-hour job limit it starts a new
+# run of itself and ends, so the chain keeps going. Only the repository's GITHUB_TOKEN is used:
+# a workflow_dispatch event sent with GITHUB_TOKEN does start a new workflow run.
+# To stop it: cancel the running "Test environment hourly trigger" run, or disable the workflow.
+# The schedule in test-env-health.yml stays as a backup; see docs/deployment.md for how a slot
+# with two runs is counted.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+# At most one chain: a second start waits until the running one ends.
+concurrency:
+  group: test-env-hourly-trigger
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Start the health check every hour at minute 17 (08:17–23:17 Istanbul)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          # Hand over to a new run after 5 hours (the job limit is 6 hours).
+          deadline=$(( $(date +%s) + 5 * 3600 ))
+
+          # Epoch seconds of the next HH:17 between 08:17 and 23:17 Europe/Istanbul,
+          # at least 30 seconds from now.
+          next_slot() {
+            local from slot hour
+            from=$(( $(date +%s) + 30 ))
+            slot=$(TZ=Europe/Istanbul date -d "$(TZ=Europe/Istanbul date -d "@$from" '+%Y-%m-%d %H'):17:00" +%s)
+            if [ "$slot" -lt "$from" ]; then slot=$(( slot + 3600 )); fi
+            while :; do
+              hour=$(TZ=Europe/Istanbul date -d "@$slot" +%H)
+              if [ "$((10#$hour))" -ge 8 ] && [ "$((10#$hour))" -le 23 ]; then break; fi
+              slot=$(( slot + 3600 ))
+            done
+            echo "$slot"
+          }
+
+          # Up to three attempts, so one failed API call does not stop the chain.
+          dispatch() {
+            local attempt
+            for attempt in 1 2 3; do
+              if gh workflow run "$1" --ref main; then return 0; fi
+              echo "::warning::Starting $1 failed (attempt $attempt)"
+              sleep 20
+            done
+            return 1
+          }
+
+          istanbul() { TZ=Europe/Istanbul date -d "@$1" '+%Y-%m-%d %H:%M'; }
+
+          echo "| Time (Europe/Istanbul) | Action |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+
+          while :; do
+            slot=$(next_slot)
+            if [ "$slot" -gt "$deadline" ]; then
+              # Hand over at the deadline, but at least 45 minutes before the next check,
+              # so a new run that waits in the queue for a few minutes does not miss it.
+              handover=$(( slot - 2700 ))
+              if [ "$handover" -gt "$deadline" ]; then handover=$deadline; fi
+              wait_seconds=$(( handover - $(date +%s) ))
+              if [ "$wait_seconds" -gt 0 ]; then sleep "$wait_seconds"; fi
+              echo "Next check at $(istanbul "$slot"); handing over to a new trigger run"
+              dispatch test-env-hourly-trigger.yml
+              echo "| $(istanbul "$(date +%s)") | started the next trigger run |" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Waiting for $(istanbul "$slot")"
+            sleep $(( slot - $(date +%s) ))
+            if dispatch test-env-health.yml; then
+              echo "| $(istanbul "$slot") | started Test environment health |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::Could not start Test environment health for $(istanbul "$slot")"
+              echo "| $(istanbul "$slot") | **failed to start** Test environment health |" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done

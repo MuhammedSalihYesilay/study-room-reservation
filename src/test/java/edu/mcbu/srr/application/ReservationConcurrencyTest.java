@@ -4,7 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import edu.mcbu.srr.domain.ReservationStatus;
+import edu.mcbu.srr.infrastructure.DirectoryFixtures;
 import edu.mcbu.srr.infrastructure.ReservationJpaRepository;
+import edu.mcbu.srr.infrastructure.ResourceJpaRepository;
+import edu.mcbu.srr.infrastructure.UserJpaRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -45,6 +48,12 @@ class ReservationConcurrencyTest {
     @Autowired
     private ReservationJpaRepository repository;
 
+    @Autowired
+    private ResourceJpaRepository resources;
+
+    @Autowired
+    private UserJpaRepository users;
+
     @Test
     void twoSimultaneousRequestsForTheSameSlotCreateOnlyOneReservation() throws Exception {
         LocalDateTime start = TOMORROW.atTime(10, 0);
@@ -55,6 +64,9 @@ class ReservationConcurrencyTest {
                 long room = FIRST_ROOM + round;
                 long firstOwner = FIRST_OWNER + 2L * round;
                 long secondOwner = firstOwner + 1;
+                // SRR-33: book only accepts rooms and users that exist.
+                DirectoryFixtures.studyRooms(resources, room);
+                DirectoryFixtures.students(users, firstOwner, secondOwner);
                 CountDownLatch go = new CountDownLatch(1);
 
                 List<Future<Long>> calls = new ArrayList<>();

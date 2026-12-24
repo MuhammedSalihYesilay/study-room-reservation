@@ -1,12 +1,14 @@
 name: Test environment health
 
-# SRR-24 / NFR-2: every hour from 08:00 to 23:00 Europe/Istanbul (UTC+3, no daylight
-# saving time), deploy the latest released image to the test environment and check
+# SRR-24 / NFR-2: every hour at minute 17, from 08:17 to 23:17 Europe/Istanbul (UTC+3, no
+# daylight saving time), deploy the latest released image to the test environment and check
 # /actuator/health. A run is red when the health check does not report UP.
 # Scheduled runs use the workflow file on the default branch and may start a few minutes late.
+# Minute 17, not 0: GitHub delays or drops scheduled runs under the high load at the start of
+# each hour (on 21 Dec 2026 only 1 of 11 expected runs at minute 0 started; SRR-43).
 on:
   schedule:
-    - cron: '0 5-20 * * *'   # 05:00–20:00 UTC = 08:00–23:00 Europe/Istanbul, 16 checks a day
+    - cron: '17 5-20 * * *'   # 05:17–20:17 UTC = 08:17–23:17 Europe/Istanbul, 16 checks a day
   workflow_dispatch:
 
 permissions:
@@ -35,7 +37,7 @@ jobs:
 
       - name: Check out the release tag
         if: steps.release.outputs.tag != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ steps.release.outputs.tag }}
 
