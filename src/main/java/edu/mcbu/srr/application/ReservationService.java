@@ -74,6 +74,14 @@ public class ReservationService {
         });
     }
 
+    /** SRR-46 / SR-14: only the administrator sees the reservations of all users. */
+    public List<ReservationEntity> listAll(long userId) {
+        if (!isAdministrator(userId)) {
+            throw new IllegalArgumentException("Tüm rezervasyonları yalnızca yönetici görüntüleyebilir.");
+        }
+        return repository.findAllByOrderByStartTimeAscIdAsc();
+    }
+
     /** The role comes from the stored user, never from the request (SRR-33). */
     private boolean isAdministrator(long userId) {
         return users.findById(userId)
