@@ -1,0 +1,16 @@
+Commit: 193d00855570f2c00913eee0047dd3914e66a4f1 (tag tdd/SRR-32-red-2)
+Branch: feature/SRR-32-administrator-cancellation
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51621891843
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51621891843/job/159559526556
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR]   ReservationErrorMessagesTest.namesTheMissingUserIdOfACancellation:117 No value at JSON path "$.message"
+[ERROR]   ReservationErrorMessagesTest.namesTheOccupiedTimeInTurkish:98 JSON path "$.message" expected:<Seçilen yer 10:00–12:00 saatleri arasında dolu.> but was:<Bu oda 10:00–12:00 saatleri arasında dolu.>
+[ERROR]   ReservationErrorMessagesTest.namesTheOccupiedTimeOfALaboratoryWithoutCallingItARoom:109 JSON path "$.message" expected:<Seçilen yer 10:00–12:00 saatleri arasında dolu.> but was:<Bu oda 10:00–12:00 saatleri arasında dolu.>
+[ERROR] Tests run: 107, Failures: 3, Errors: 0, Skipped: 0
+[INFO] Finished at: 2026-12-24T16:11:01Z
+
+Why this is a valid Red: the code compiles and the tests fail on assertions about the message
+only. A conflict in a laboratory was reported as "Bu oda" (this room), and a cancellation
+without userId got the default answer of Spring, which has no Turkish message (NFR-4).

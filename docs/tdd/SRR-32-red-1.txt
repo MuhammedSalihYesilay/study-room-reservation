@@ -1,0 +1,18 @@
+Commit: 051ff30f87c425ad18591e1832fb50db78d01463 (tag tdd/SRR-32-red-1)
+Branch: feature/SRR-32-administrator-cancellation
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51599633220
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51599633220/job/159484933347
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR]   ReservationCancellationTest.administratorCancelsAReservationThatHasAlreadyStarted:133 Status expected:<200> but was:<400>
+[ERROR]   ReservationCancellationTest.administratorCancelsAnotherUsersReservationAtItsStartTime:125 Status expected:<200> but was:<400>
+[ERROR]   ReservationCancellationTest.administratorCannotCancelACancelledReservation:151 JSON path "$.message" expected:<Rezervasyon zaten iptal edilmiş.> but was:<Sadece kendi rezervasyonunuzu iptal edebilirsiniz.>
+[ERROR] Tests run: 105, Failures: 3, Errors: 0, Skipped: 0
+[INFO] Finished at: 2026-12-24T13:58:38Z
+
+Why this is a valid Red: the code compiles and the tests use only the existing
+POST /api/reservations/{id}/cancel. They fail on assertions, not on an error: the
+administrator is treated like any other user who is not the owner, so SR-14 is missing.
+The test for academic staff (cannot cancel another user's reservation) passes in Red; it
+only guards that the new authority is given to the administrator alone.
