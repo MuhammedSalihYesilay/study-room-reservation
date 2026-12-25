@@ -12,6 +12,9 @@
 #   bash scripts/test-env-deploy.sh ghcr.io/muhammedsalihyesilay/study-room-reservation:v0.1.0 v0.1.0
 #
 # Environment: GITHUB_TOKEN (packages: read), GITHUB_ACTOR, GITHUB_STEP_SUMMARY.
+# Optional: SRR_KEEP_UP=true leaves the environment running after a successful check
+# (SRR-37 load test); the job must then run `docker compose down -v` itself. The database
+# password is passed to later steps through GITHUB_ENV (masked).
 # Exit code: 0 when the health check reports UP, 1 otherwise.
 # Used by .github/workflows/release.yml and .github/workflows/test-env-health.yml.
 
@@ -51,7 +54,11 @@ cleanup() {
     echo "::endgroup::"
   fi
   docker compose ps || true
-  docker compose down -v || true
+  if [ "${SRR_KEEP_UP:-false}" = "true" ] && [ "$status" = "UP" ]; then
+    echo "SRR_KEEP_UP=true: the environment keeps running for the next steps"
+  else
+    docker compose down -v || true
+  fi
   exit "$exit_code"
 }
 trap cleanup EXIT
@@ -61,6 +68,11 @@ SRR_DB_PASSWORD="$(openssl rand -hex 16)"
 echo "::add-mask::${SRR_DB_PASSWORD}"
 export SRR_DB_PASSWORD
 export SRR_IMAGE="$image"
+if [ "${SRR_KEEP_UP:-false}" = "true" ] && [ -n "${GITHUB_ENV:-}" ]; then
+  # Later steps of the same job need it to run docker compose against this environment.
+  echo "SRR_DB_PASSWORD=${SRR_DB_PASSWORD}" >> "$GITHUB_ENV"
+  echo "SRR_IMAGE=${SRR_IMAGE}" >> "$GITHUB_ENV"
+fi
 
 echo "${GITHUB_TOKEN:?GITHUB_TOKEN is required}" \
   | docker login ghcr.io -u "${GITHUB_ACTOR:?GITHUB_ACTOR is required}" --password-stdin
