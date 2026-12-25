@@ -1,0 +1,22 @@
+Commit: 4b5cf13b7a0c7f81270874cd953af0f67704736e (tag tdd/SRR-47-red-1)
+Branch: feature/SRR-47-free-slots-all-rooms
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51792247374
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51792247374/job/160116078273
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR] Tests run: 6, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 0.412 s <<< FAILURE! -- in edu.mcbu.srr.api.AllRoomsFreeSlotsApiTest
+[ERROR] Failures:
+[ERROR]   AllRoomsFreeSlotsApiTest.aCancelledReservationDoesNotBlockItsSlot:99 Status expected:<200> but was:<404>
+[ERROR]   AllRoomsFreeSlotsApiTest.academicStaffAndAdministratorAlsoSeeTheLaboratories:82 Status expected:<200> but was:<404>
+[ERROR]   AllRoomsFreeSlotsApiTest.academicStaffAndAdministratorAlsoSeeTheLaboratories:82 Status expected:<200> but was:<404>
+[ERROR]   AllRoomsFreeSlotsApiTest.returns400ForAnUnknownUser:109 Status expected:<400> but was:<404>
+[ERROR]   AllRoomsFreeSlotsApiTest.returns400WhenTheDateIsMissing:116 Status expected:<400> but was:<404>
+[ERROR]   AllRoomsFreeSlotsApiTest.studentSeesOnlyTheStudyRoomsWithTheirFreeIntervals:58 Status expected:<200> but was:<404>
+[ERROR] Tests run: 117, Failures: 6, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-25T13:27:39Z
+
+Why this is a valid Red: the build compiles (the test uses only the existing repository,
+entity and MockMvc). All six tests fail on their status assertion because
+GET /api/rooms/free-slots did not exist yet (404).
