@@ -8,6 +8,7 @@ import edu.mcbu.srr.domain.OverlapRule.TimeSlot;
 import edu.mcbu.srr.domain.Reservation;
 import edu.mcbu.srr.domain.ReservationStatus;
 import edu.mcbu.srr.domain.ResourceAccessRule;
+import edu.mcbu.srr.domain.Role;
 import edu.mcbu.srr.infrastructure.ReservationEntity;
 import edu.mcbu.srr.infrastructure.ReservationJpaRepository;
 import edu.mcbu.srr.infrastructure.ResourceEntity;
@@ -56,15 +57,36 @@ public class ReservationService {
         this.clock = clock;
     }
 
+    /**
+     * SR-12, SR-13: a user cancels their own reservation at least 30 minutes before the start.
+     * SRR-32 / SR-14: the administrator cancels any active reservation at any time.
+     */
     public ReservationStatus cancel(long reservationId, long userId) {
         LocalDateTime requestedAt = LocalDateTime.now(clock);
         return transaction.execute(status -> {
             ReservationEntity row = repository.findForUpdateById(reservationId)
                     .orElseThrow(() -> new IllegalArgumentException("Rezervasyon bulunamadı."));
-            cancellationRule.requireAllowed(userId, row.getOwnerId(), row.getStartTime(), requestedAt);
+            if (!isAdministrator(userId)) {
+                cancellationRule.requireAllowed(userId, row.getOwnerId(), row.getStartTime(), requestedAt);
+            }
             row.cancel();
             return row.getStatus();
         });
+    }
+
+    /** SRR-46 / SR-14: only the administrator sees the reservations of all users. */
+    public List<ReservationEntity> listAll(long userId) {
+        if (!isAdministrator(userId)) {
+            throw new IllegalArgumentException("Tüm rezervasyonları yalnızca yönetici görüntüleyebilir.");
+        }
+        return repository.findAllByOrderByStartTimeAscIdAsc();
+    }
+
+    /** The role comes from the stored user, never from the request (SRR-33). */
+    private boolean isAdministrator(long userId) {
+        return users.findById(userId)
+                .filter(user -> user.getRole() == Role.ADMINISTRATOR)
+                .isPresent();
     }
 
     public Long book(long resourceId, long ownerId, LocalDateTime start, LocalDateTime end) {

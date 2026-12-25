@@ -1,0 +1,17 @@
+Commit: c70e0c9d09eec93ee0f1a8044c1bec4847e450d5 (tag tdd/SRR-46-red-1)
+Branch: feature/SRR-46-administrator-lists-reservations
+CI run: https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51600882331
+Job:    https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51600882331/job/159489054359
+Command: ./mvnw -B verify (GitHub Actions, job build-and-test)
+Excerpt of the job log (timestamps removed):
+
+[ERROR]   ReservationListApiTest.administratorSeesTheReservationsOfAllUsersInStartOrder:55 Status expected:<200> but was:<405>
+[ERROR]   ReservationListApiTest.otherUsersCannotListAllReservations:73 Status expected:<400> but was:<405>
+[ERROR]   ReservationListApiTest.otherUsersCannotListAllReservations:73 Status expected:<400> but was:<405>
+[ERROR]   ReservationListApiTest.otherUsersCannotListAllReservations:73 Status expected:<400> but was:<405>
+[ERROR] Tests run: 109, Failures: 4, Errors: 0, Skipped: 0
+[INFO] Finished at: 2026-12-24T14:06:02Z
+
+Why this is a valid Red: the code compiles and the tests fail on assertions about the status
+code, not on an error. GET /api/reservations does not exist yet (only POST uses this path), so
+the answer is 405: the listing part of SR-14 is missing.

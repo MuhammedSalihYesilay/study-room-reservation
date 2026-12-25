@@ -40,6 +40,9 @@ class ReservationErrorMessagesTest {
     private static final long ROOM = 3601L;
     private static final long OTHER_ROOM = 3602L;
     private static final long SEEDED_LABORATORY = 4L;
+    /** Seeded academic staff (SeedData). */
+    private static final long FIRST_STAFF = 2L;
+    private static final long SECOND_STAFF = 3L;
     private static final long UNKNOWN_ID = 999_999L;
     private static final long STUDENT = 36001L;
     private static final long FIRST_IN_ROOM = 36002L;
@@ -86,13 +89,32 @@ class ReservationErrorMessagesTest {
     }
 
     @Test
-    void namesTheOccupiedTimeOfTheRoomInTurkish() throws Exception {
+    void namesTheOccupiedTimeInTurkish() throws Exception {
         postReservation(request(OTHER_ROOM, FIRST_IN_ROOM, at(10, 0), at(12, 0)))
                 .andExpect(status().isCreated());
 
         postReservation(request(OTHER_ROOM, STUDENT, at(11, 0), at(13, 0)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Bu oda 10:00–12:00 saatleri arasında dolu."));
+                .andExpect(jsonPath("$.message").value("Seçilen yer 10:00–12:00 saatleri arasında dolu."));
+    }
+
+    /** SRR-32: the message must also fit a laboratory (review note on #52). */
+    @Test
+    void namesTheOccupiedTimeOfALaboratoryWithoutCallingItARoom() throws Exception {
+        postReservation(request(SEEDED_LABORATORY, FIRST_STAFF, at(10, 0), at(12, 0)))
+                .andExpect(status().isCreated());
+
+        postReservation(request(SEEDED_LABORATORY, SECOND_STAFF, at(11, 0), at(13, 0)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Seçilen yer 10:00–12:00 saatleri arasında dolu."));
+    }
+
+    /** SRR-32: NFR-4 also covers cancellation requests (review note on #52). */
+    @Test
+    void namesTheMissingUserIdOfACancellation() throws Exception {
+        mockMvc.perform(post("/api/reservations/{id}/cancel", 1L))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Eksik alan: userId"));
     }
 
     @Test

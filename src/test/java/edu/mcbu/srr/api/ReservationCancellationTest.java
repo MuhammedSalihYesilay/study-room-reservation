@@ -30,6 +30,9 @@ import org.springframework.test.web.servlet.ResultActions;
 class ReservationCancellationTest {
 
     private static final LocalDateTime START = LocalDateTime.of(2026, 12, 24, 10, 0);
+    /** Seeded users (SeedData). */
+    private static final long ADMINISTRATOR = 1L;
+    private static final long ACADEMIC_STAFF = 2L;
 
     @TestConfiguration
     static class FixedTime {
@@ -113,5 +116,38 @@ class ReservationCancellationTest {
     void rejectsMissingReservation() throws Exception {
         cancel(Long.MAX_VALUE, 7L).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Rezervasyon bulunamadı."));
+    }
+
+    /** SRR-32 / SR-14: the 30-minute limit and the owner check do not apply to the administrator. */
+    @Test
+    void administratorCancelsAnotherUsersReservationAtItsStartTime() throws Exception {
+        long id = reserve(START.minusMinutes(30));
+        cancel(id, ADMINISTRATOR).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
+        assertEquals(ReservationStatus.CANCELLED, repository.findById(id).orElseThrow().getStatus());
+    }
+
+    @Test
+    void administratorCancelsAReservationThatHasAlreadyStarted() throws Exception {
+        long id = reserve(START.minusHours(1));
+        cancel(id, ADMINISTRATOR).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
+        assertEquals(ReservationStatus.CANCELLED, repository.findById(id).orElseThrow().getStatus());
+    }
+
+    @Test
+    void academicStaffCannotCancelAnotherUsersReservation() throws Exception {
+        long id = reserve(START.plusHours(2));
+        cancel(id, ACADEMIC_STAFF).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Sadece kendi rezervasyonunuzu iptal edebilirsiniz."));
+        assertEquals(ReservationStatus.ACTIVE, repository.findById(id).orElseThrow().getStatus());
+    }
+
+    @Test
+    void administratorCannotCancelACancelledReservation() throws Exception {
+        long id = reserve(START.plusHours(3));
+        cancel(id, 7L).andExpect(status().isOk());
+        cancel(id, ADMINISTRATOR).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Rezervasyon zaten iptal edilmiş."));
     }
 }

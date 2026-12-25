@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -28,6 +29,13 @@ public class ApiExceptionHandler {
                 .sorted()
                 .collect(Collectors.joining(", "));
         return ApiError.of(HttpStatus.BAD_REQUEST, "Eksik alan: " + fields);
+    }
+
+    /** SRR-32: a missing request parameter, for example {@code userId} of a cancellation. */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError handleMissingParameter(MissingServletRequestParameterException exception) {
+        return ApiError.of(HttpStatus.BAD_REQUEST, "Eksik alan: " + exception.getParameterName());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
