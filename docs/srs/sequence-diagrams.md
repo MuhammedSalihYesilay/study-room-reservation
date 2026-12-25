@@ -11,6 +11,7 @@ The participants are the classes on `main` in the packages `api` (REST controlle
 | SD-2 Cancel a reservation | UC4, UC6 | `POST /api/reservations/{id}/cancel?userId=…` |
 | SD-3 Free intervals of a room | UC1 | `GET /api/rooms/{roomId}/free-slots?date=YYYY-MM-DD` |
 | SD-4 Administrator lists all reservations | UC5 | `GET /api/reservations?userId=…` |
+| SD-5 Free intervals of all rooms the user may reserve | UC1 | `GET /api/rooms/free-slots?date=YYYY-MM-DD&userId=…` |
 
 ## SD-1: Create a reservation (UC3a / UC3b)
 
@@ -172,7 +173,7 @@ sequenceDiagram
     end
 ```
 
-Requirements: UR-1, SR-15 (SRR-36, #43). Cancelled reservations are not loaded, so their time shows as free (SR-8); reservations of other days are ignored; adjacent reservations leave no empty interval. The endpoint answers for one room per request; the room ids and names are the fixed seed data (SR-20).
+Requirements: UR-1, SR-15 (SRR-36, #43). Cancelled reservations are not loaded, so their time shows as free (SR-8); reservations of other days are ignored; adjacent reservations leave no empty interval. This endpoint answers for one room; SD-5 lists every room the user may reserve. The room ids and names are the fixed seed data (SR-20).
 
 ## SD-4: Administrator lists all reservations (UC5)
 
@@ -200,6 +201,45 @@ sequenceDiagram
 
 Requirements: UR-5, SR-14 (listing part, SRR-46, #56). The list is ordered by start time, then id.
 
+## SD-5: Free intervals of all rooms the user may reserve (UC1)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant C as RoomAvailabilityController (api)
+    participant S as RoomAvailabilityService (application)
+    participant Users as UserJpaRepository (infrastructure)
+    participant Res as ResourceJpaRepository (infrastructure)
+    participant R as ResourceAccessRule (domain)
+
+    U->>C: GET /api/rooms/free-slots?date=2026-12-28&userId=...
+    alt date or userId missing
+        C-->>U: 400 "Eksik alan: ..."
+    else request complete
+        C->>S: freeSlotsOfAllRooms(userId, day)
+        S->>Users: findById(userId)
+        alt user not found
+            S-->>C: Rejected
+            C-->>U: 400 "Kullanıcı bulunamadı."
+        else user found
+            S->>Res: findAll(sorted by id)
+            Res-->>S: Rooms 1–3 and laboratories 4–5
+            loop each resource
+                S->>R: mayReserve(role, type)
+                R-->>S: false for a student and a laboratory (SR-10)
+                opt the user may reserve it
+                    S->>S: freeSlots(resourceId, day), as in SD-3
+                end
+            end
+            S-->>C: Resources with their free intervals
+            C-->>U: 200 {date, rooms: [{roomId, name, type, freeSlots: [{start, end}, ...]}, ...]}
+        end
+    end
+```
+
+Requirements: UR-1, SR-15, SR-10 (SRR-47). The role is read from the stored user, as in `book`: a student sees only study rooms, academic staff and the administrator also see laboratories. Each resource's free intervals are computed as in SD-3, from active reservations only (SR-8).
+
 ## Change history
 
 | Version | Date | Change |
@@ -207,3 +247,4 @@ Requirements: UR-5, SR-14 (listing part, SRR-46, #56). The list is ordered by st
 | 1 | 2026-12-07 | SD-1 (create) and SD-2 (cancel own reservation) with failure paths (SRR-20). |
 | 1.1 | 2026-12-18 – 2026-12-24 | SD-1 aligned with `book`, SR-21 path, booking lock (#39); 409 for conflicts (#52). |
 | 2 | 2026-12-25 | Final version (SRR-39): HTTP answers and endpoints; SD-1 role check with stored user and resource (#45); SD-2 redrawn from the code (write lock, administrator, already cancelled, not found); new SD-3 (free intervals) and SD-4 (administrator list). |
+| 2.1 | 2026-12-25 | SD-5: free intervals of all rooms the user may reserve (SRR-47). |

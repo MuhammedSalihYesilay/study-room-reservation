@@ -27,7 +27,7 @@ This document specifies a REST API that lets students and academic staff see whi
 
 **Product goal:** library and laboratory users can see available rooms, reserve a room without conflicts and cancel their own reservations, while an administrator can view and manage all reservations.
 
-**MVP (all implemented):** list a room's free intervals for a day; create a reservation that follows the time rules; prevent conflicts, also for simultaneous requests; role-based access to laboratories; cancel own reservations at least 30 minutes before the start; administrator list, create and cancel.
+**MVP (all implemented):** list the free intervals of every room a user may reserve on a day; create a reservation that follows the time rules; prevent conflicts, also for simultaneous requests; role-based access to laboratories; cancel own reservations at least 30 minutes before the start; administrator list, create and cancel.
 
 **Deferred:** approval workflow for controlled laboratories, recurring reservations, e-mail / SMS notifications. **Out of scope:** real university authentication, external calendars, payments and door control, the library catalogue, a graphical user interface (decision 0001).
 
@@ -108,6 +108,7 @@ JSON over HTTP, Spring Boot (decision `docs/decisions/0001-rest-api-spring-boot.
 | `POST /api/reservations` | Body `{resourceId, ownerId, start, end}` | **201** `{id}` | UC3a, UC3b; SR-1–SR-10, SR-16–SR-19, SR-21 |
 | `POST /api/reservations/{id}/cancel?userId=…` | — | **200** `{id, status: "CANCELLED"}` | UC4, UC6; SR-12–SR-14 |
 | `GET /api/reservations?userId=…` | `userId` must be the administrator | **200** `[{id, resourceId, ownerId, start, end, status}, …]`, ordered by start | UC5; SR-14 |
+| `GET /api/rooms/free-slots?date=YYYY-MM-DD&userId=…` | — | **200** `{date, rooms: [{roomId, name, type, freeSlots: [{start, end}, …]}, …]}`, rooms in id order; a student gets study rooms only | UC1; SR-15, SR-10 |
 | `GET /api/rooms/{roomId}/free-slots?date=YYYY-MM-DD` | — | **200** `{roomId, date, freeSlots: [{start, end}, …]}` | UC1; SR-15 |
 | `GET /actuator/health` | — | **200** `{"status":"UP"}` | NFR-2 |
 
@@ -136,7 +137,7 @@ Not part of the MVP (decision 0001, confirmed at the Sprint 2 Review). Clients a
 |---|---|---|
 | Use case diagram | `docs/srs/use-case-diagram.md` | Actors student, academic staff, administrator; UC1–UC7 and the endpoint of each |
 | Class diagram | `docs/srs/class-diagram.md` | Domain model, design model of the four packages, and where each rule is checked |
-| Sequence diagrams | `docs/srs/sequence-diagrams.md` | SD-1 create, SD-2 cancel, SD-3 free intervals, SD-4 administrator list, with failure paths |
+| Sequence diagrams | `docs/srs/sequence-diagrams.md` | SD-1 create, SD-2 cancel, SD-3 free intervals of a room, SD-4 administrator list, SD-5 free intervals of all rooms, with failure paths |
 | State diagram | `docs/srs/state-diagram.md` | Reservation lifecycle: requested → active → cancelled |
 
 ## 9. Non-functional requirements and constraints
@@ -173,6 +174,7 @@ Source of truth: `docs/requirements/requirements.md` (NFR-1–NFR-4, DR-1, DR-2)
 | 0.1 | 2026-12-02 | Şekip Yaman Arslan | SRS skeleton (SRR-12) |
 | 0.2 | 2026-12-07 | Şekip Yaman Arslan | SRR-20: section 2 links `docs/scope.md`; section 8: use case and class diagrams updated for requirements table v1; sequence and state diagrams added |
 | 1.0 | 2026-12-25 | Şekip Yaman Arslan | SRR-39: all sections written; REST API, persistence and NFR results; models updated to the code on `main` (class diagram v3, SD-2 redrawn, SD-3 and SD-4 added, state diagram v2) |
+| 1.1 | 2026-12-25 | Şekip Yaman Arslan | SRR-47: free intervals of all rooms the user may reserve (section 2, section 7.1, SD-5) |
 
 ### 11.2 Requirement changes
 See `docs/change-log.md` (CR-1: administrator may reserve laboratories; CR-2: one active reservation per user).

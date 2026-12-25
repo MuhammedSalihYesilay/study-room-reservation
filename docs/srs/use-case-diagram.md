@@ -66,7 +66,8 @@ Security / cleaning staff are affected by usage times but do not use the system 
 
 | ID | Endpoint | Sequence diagram | Jira / PR |
 |---|---|---|---|
-| UC1 | `GET /api/rooms/{roomId}/free-slots?date=YYYY-MM-DD` (one room per request) | SD-3 | SRR-36, #43 |
+| UC1 | `GET /api/rooms/free-slots?date=YYYY-MM-DD&userId=…` (every room the user may reserve; a student does not see laboratories) | SD-5 | SRR-47 |
+| UC1 | `GET /api/rooms/{roomId}/free-slots?date=YYYY-MM-DD` (one room) | SD-3 | SRR-36, #43 |
 | UC3a, UC3b | `POST /api/reservations` with `{resourceId, ownerId, start, end}` | SD-1 | SRR-11, #38; rules SRR-6–SRR-21, SRR-31, SRR-33 |
 | UC4 | `POST /api/reservations/{id}/cancel?userId=…` (own reservation) | SD-2 | SRR-34, #48 |
 | UC5 | `GET /api/reservations?userId=…` (administrator only) | SD-4 | SRR-46, #56 |
@@ -80,3 +81,5 @@ Change from version 1: Q4 and Q5 are resolved, so "Create reservation" is split 
 Update of 11 December 2026: the client answered Q13 on 8 December 2026 (`docs/meetings/2026-12-08-client-feedback.md`, change request CR-1): the administrator may reserve study rooms **and laboratories** under the same rules (SR-10 v2, SR-19 v2). The dashed "open question" line between the administrator and UC3b is now a normal association, and UC3b lists the administrator as an actor.
 
 Update of 25 December 2026 (final version, SRR-39): table "Use cases in the implementation" maps every use case to its endpoint, sequence diagram and PR; UC1 names the seed resources.
+
+Update of 25 December 2026 (SRR-47): UC1 also has an endpoint for all rooms of a day (SD-5); a student sees study rooms only.

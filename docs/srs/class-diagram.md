@@ -88,6 +88,7 @@ classDiagram
         }
         class RoomAvailabilityController {
             +freeSlots(roomId, date) RoomFreeSlots
+            +freeSlotsOfAllRooms(userId, date) AllRoomsFreeSlots
         }
         class ApiExceptionHandler {
             +handleRuleViolation(IllegalArgumentException) ApiError
@@ -104,6 +105,7 @@ classDiagram
         }
         class RoomAvailabilityService {
             +freeSlots(roomId, day) List~TimeSlot~
+            +freeSlotsOfAllRooms(userId, day) List~ResourceFreeSlots~
         }
     }
 
@@ -118,6 +120,7 @@ classDiagram
         }
         class ResourceAccessRule {
             +requireAllowed(role, type)$
+            +mayReserve(role, type)$ boolean
         }
         class OverlapRule {
             +requireNoOverlap(candidate, activeRoomSlots)
@@ -175,6 +178,7 @@ classDiagram
     ReservationService --> CancellationRule
     ReservationService --> ReservationJpaRepository
     RoomAvailabilityService --> FreeSlotCalculator
+    RoomAvailabilityService --> ResourceAccessRule
     RoomAvailabilityService --> ReservationJpaRepository
     OverlapRule ..> ReservationConflictException : throws
     ReservationJpaRepository --> ReservationEntity
@@ -207,6 +211,7 @@ Rule values come only from the client (requirements table v1 and the change requ
 | Administrator lists all reservations | SR-14 | SRR-46 | `ReservationService.listAll(userId)`: only the stored administrator; all reservations, active and cancelled, ordered by start | Implemented (PR #56) |
 | A reservation that is already cancelled cannot be cancelled again | — (API design) | SRR-34 | `ReservationEntity.cancel()` rejects a row that is not `ACTIVE` | Implemented (PR #48) |
 | Free intervals of a room for a day, 08:00–23:00, active reservations only | SR-15 | SRR-36 | `FreeSlotCalculator.freeSlots(day, activeReservations)`, called by `RoomAvailabilityService` with the room's active reservations | Implemented (PR #43) |
+| Free intervals of every resource the user may reserve, in id order; a student does not see laboratories | SR-15, UR-1, SR-10 | SRR-47 | `RoomAvailabilityService.freeSlotsOfAllRooms(userId, day)` keeps the resources for which `ResourceAccessRule.mayReserve(role, type)` is true (stored role); `requireAllowed` uses the same method | Implemented (SRR-47) |
 | Rejected requests get a Turkish message naming the rule | NFR-4, UR-6 | SRR-35 | Message of each rule's exception; `ApiExceptionHandler` returns it as `{status, error, message}` | Implemented (PR #52) |
 
 The same rules apply to students and academic staff (SR-11). The reservation lifecycle (active, cancelled) is shown in `docs/srs/state-diagram.md`.
@@ -218,3 +223,4 @@ The same rules apply to students and academic staff (SR-11). The reservation lif
 | 1 | 2026-12-02 | Core domain model (SRR-12). |
 | 2 | 2026-12-07, 2026-12-11 | Rule table with requirement IDs and the rules added on 3 December (SR-4, SR-5, SR-10, SR-17–SR-20); SR-10 v2 / SR-19 v2 (CR-1) (SRR-20). |
 | 3 | 2026-12-25 | Final version (SRR-39): `Reservation` keeps only its data (cancel and overlap are separate rule classes in the code); new design model of the four packages; rule table updated to the merged PRs, including cancellation (SR-12–SR-14), the role check in `book` (SR-10), 409 for conflicts, SR-21 for the administrator (Q15) and free intervals (SR-15). |
+| 3.1 | 2026-12-25 | Free intervals of all rooms (SRR-47): `freeSlotsOfAllRooms` in the controller and service, `ResourceAccessRule.mayReserve`, new rule table row. |
