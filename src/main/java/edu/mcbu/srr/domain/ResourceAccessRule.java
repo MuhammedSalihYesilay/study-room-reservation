@@ -19,4 +19,9 @@ public final class ResourceAccessRule {
             throw new IllegalArgumentException("Öğrenciler laboratuvar rezervasyonu yapamaz.");
         }
     }
+
+    /** SRR-47 / UR-1: whether the role may reserve this type, so it is listed for the user. */
+    public static boolean mayReserve(Role role, ResourceType type) {
+        return !(role == Role.STUDENT && type == ResourceType.LABORATORY);
+    }
 }
