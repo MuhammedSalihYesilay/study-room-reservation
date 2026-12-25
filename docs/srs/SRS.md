@@ -150,7 +150,7 @@ Source of truth: `docs/requirements/requirements.md` (NFR-1–NFR-4, DR-1, DR-2)
 | NFR-3 Usability | At least 4 of 5 first-time student participants reserve a given room for a given slot without help within 2 minutes | No user interface is built (Sprint 2 Review, decision 11); the final report explains how it was checked through the API | Reported in the final report (SRR-44) |
 | NFR-4 Error messages | Every rejected reservation or cancellation returns a Turkish message naming the broken rule | API tests per rejection rule (SRR-35) | Met (PR #52) |
 | DR-1 | Every change to `main` goes through a pull request with an approval with a comment and a green `build-and-test` check | Branch protection on `main` | In place since Sprint 1 |
-| DR-2 | Every business rule is covered by automated tests written test-first and run in CI | `docs/tdd-evidence.md`, CI runs | Rules are covered by tests that run in every CI build; their TDD cycles (Red and Green) are recorded in `docs/tdd-evidence.md`. SR-17 has a regression test without a Red step, with the reason recorded there |
+| DR-2 | Every business rule is covered by automated tests written test-first and run in CI | `docs/tdd-evidence.md`, CI runs | Rules are covered by tests that run in every CI build; their TDD cycles (Red and Green) are recorded in `docs/tdd-evidence.md`. SR-17 has a regression test without a Red step; the traceability table gives the reason |
 
 **Constraints:** Java 21, Spring Boot 3, Maven wrapper, JUnit 5, PostgreSQL / H2, GitHub Actions CI, Docker Compose; no paid services; synthetic data only (`docs/toolchain.md`).
 
