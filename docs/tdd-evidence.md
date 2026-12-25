@@ -265,4 +265,4 @@ At least max(5, team size) = **5** representative Red–Green–Refactor cycles;
 - **Why the failure shows missing behavior:** the answer was 405, because only `POST` used this path.
 - **Green:** commit [05e77ed](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/05e77ed582ff21b82b449da4a5066836e380deab), passing output [CI run 51601070834](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/runs/51601070834) — 109 tests, 0 failures. `ReservationService.listAll` uses the same role check as `cancel` (cycle 17), then reads all rows in start order.
 - **Design note:** cancelled reservations are included, because the requirement says "all reservations"; the `status` field tells them apart.
-- **Refactor:** none needed; the role check from cycle 17 is reused.
+- **Refactor:** none needed in the production code; the role check from cycle 17 is reused. After the review of [#56](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/56), the list test finds its own three rows by id and checks their order, fields and status, so other reservations cannot break it.
