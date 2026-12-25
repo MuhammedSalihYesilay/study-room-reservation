@@ -15,12 +15,15 @@ public final class ResourceAccessRule {
     }
 
     public static void requireAllowed(Role role, ResourceType type) {
-        if (role == Role.STUDENT && type == ResourceType.LABORATORY) {
+        if (!mayReserve(role, type)) {
             throw new IllegalArgumentException("Öğrenciler laboratuvar rezervasyonu yapamaz.");
         }
     }
 
-    /** SRR-47 / UR-1: whether the role may reserve this type, so it is listed for the user. */
+    /**
+     * SRR-47 / UR-1: whether the role may reserve this type. The free-slot list of all rooms
+     * shows a user only these resources, and {@link #requireAllowed} rejects the others.
+     */
     public static boolean mayReserve(Role role, ResourceType type) {
         return !(role == Role.STUDENT && type == ResourceType.LABORATORY);
     }
