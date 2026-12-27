@@ -10,7 +10,7 @@
 | **Team participants** | Batuhan Tunç (Product Owner), Muhammed Salih Yeşilay (Scrum Master), Şekip Yaman Arslan, Umut Şahin, İbrahim Özel |
 | **Team** | Group 21 |
 | **Sprint** | Sprint 3 (21 December 2026 – 3 January 2027) |
-| **Version shown** | v1.0.0, run on the Product Owner's computer with an in-memory database and the synthetic seed data |
+| **Version shown** | v1.0.0 (source of the tag), run on the Product Owner's computer with `./mvnw spring-boot:test-run`, an in-memory H2 database (test dependency) and the synthetic seed data. Docker was not available on this computer, so PostgreSQL was not used in the demo. |
 
 > Client statements in this record are **simulated client statements** from the role-player. They are summarized, not quoted word for word.
 
