@@ -29,6 +29,6 @@ Single index of the project evidence. Final assessment release: [`v1.0.0`](https
 | Pairing records | `docs/pairing-log.md` |
 | Daily Scrum records | `docs/daily-scrum/` |
 | Toolchain | `docs/toolchain.md` |
-| AI usage | `docs/ai-usage-log.md` |
-| Final report | *to be added at the submission on 1 January 2027* (SRR-44) |
-| Contribution records | *to be added* |
+| AI usage | Final report |
+| Final report | Submitted through Microsoft Teams |
+| Contribution records | Final report |

@@ -147,7 +147,7 @@ Source of truth: `docs/requirements/requirements.md` (NFR-1–NFR-4, DR-1, DR-2)
 | ID | Measurable criterion | How it is verified | Result (25 December 2026) |
 |---|---|---|---|
 | NFR-1 Performance | With 50 simulated users at the same time and at least 100 existing reservations, the 95th percentile of create-reservation responses is under 2 seconds | k6 load test in the test environment (`docs/load-test.md`, SRR-37) | Met: v0.2.0, 500 requests all 201, p95 484 ms |
-| NFR-2 Availability | The health check reports UP for every hourly check between 08:00 and 23:00 over one test week | Hourly health check (`docs/deployment.md`, SRR-24, SRR-45); test week 24–30 December 2026 | Running; the result is recorded in the NFR-2 health check log after 30 December |
+| NFR-2 Availability | The health check reports UP for every hourly check between 08:00 and 23:00 over one test week | Hourly health check (`docs/deployment.md`, SRR-24, SRR-45); test week 24–30 December 2026 | Met: 112 of 112 checks UP, 0 DOWN, 0 missing (24–30 December 2026) |
 | NFR-3 Usability | At least 4 of 5 first-time student participants reserve a given room for a given slot without help within 2 minutes | Tested through the API with Postman and five students, because no user interface is built (Sprint 2 Review, decision 11); result and limitations in `docs/usability-test.md` | Threshold reached under the recorded conditions (30 December 2026) |
 | NFR-4 Error messages | Every rejected reservation or cancellation returns a Turkish message naming the broken rule | API tests per rejection rule (SRR-35) | Met (PR #52) |
 | DR-1 | Every change to `main` goes through a pull request with an approval with a comment and a green `build-and-test` check | Branch protection on `main` | In place since Sprint 1 |
@@ -176,6 +176,7 @@ Source of truth: `docs/requirements/requirements.md` (NFR-1–NFR-4, DR-1, DR-2)
 | 1.0 | 2026-12-25 | Şekip Yaman Arslan | SRR-39: all sections written; REST API, persistence and NFR results; models updated to the code on `main` (class diagram v3, SD-2 redrawn, SD-3 and SD-4 added, state diagram v2) |
 | 1.1 | 2026-12-25 | Şekip Yaman Arslan | SRR-47: free intervals of all rooms the user may reserve (section 2, section 7.1, SD-5) |
 | 1.2 | 2026-12-30 | Muhammed Salih Yeşilay | SRR-44: NFR-3 row updated with the usability test |
+| 1.3 | 2026-12-31 | İbrahim Özel | SRR-38: NFR-2 row updated with the result of the test week |
 
 ### 11.2 Requirement changes
 See `docs/change-log.md` (CR-1: administrator may reserve laboratories; CR-2: one active reservation per user).

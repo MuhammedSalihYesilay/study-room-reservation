@@ -99,6 +99,25 @@ How the runs are counted:
 - The job summary of each run shows the tag, the status and the response time.
 - The result (number of checks, UP, DOWN, missing, with the list of failed or missing hours) is recorded as the NFR-2 health check log.
 
+### Result (health check log)
+
+All **112 of 112** hourly checks reported UP: 0 DOWN, 0 missing. NFR-2 is met.
+
+| Day (December 2026) | Checks | UP | DOWN | Missing | Release checked |
+|---|---|---|---|---|---|
+| 24 | 16 | 16 | 0 | 0 | `v0.1.0` until 16:17, `v0.2.0` from 17:17 |
+| 25 | 16 | 16 | 0 | 0 | `v0.2.0` |
+| 26 | 16 | 16 | 0 | 0 | `v0.2.0` |
+| 27 | 16 | 16 | 0 | 0 | `v0.2.0` until 10:17, `v1.0.0` from 11:17 |
+| 28 | 16 | 16 | 0 | 0 | `v1.0.0` |
+| 29 | 16 | 16 | 0 | 0 | `v1.0.0` |
+| 30 | 16 | 16 | 0 | 0 | `v1.0.0` |
+| **Total** | **112** | **112** | **0** | **0** | |
+
+- Runs: [Test environment health in GitHub Actions](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/workflows/test-env-health.yml), counted on 31 December 2026, after the last check, with the command and the rules above.
+- In some hours a late scheduled run started in addition to the hourly trigger. Such an hour is counted once.
+- **Limitation:** every check deploys the latest release to a new GitHub-hosted runner and then asks for its health. The result shows that the release could be deployed and was healthy in every hour, not that one server ran without interruption for a week.
+
 ## Rollback
 
 SRR-25 · Umut Şahin
