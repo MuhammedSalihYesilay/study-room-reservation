@@ -34,7 +34,7 @@ Scrum with XP practices (test-driven development, pair programming, continuous i
 |---|---|---|---|
 | Sprint 1 | 23 Nov – 6 Dec 2026 | 6 Dec | Sprint 1 (Nov 23 – Dec 6) |
 | Sprint 2 | 7 – 20 Dec 2026 | 20 Dec | Sprint 2 (Dec 7 – Dec 20) |
-| Sprint 3 | 21 Dec 2026 – 3 Jan 2027 | 3 Jan | Sprint 3 (Dec 21 – Jan 3) |
+| Sprint 3 | 21 Dec 2026 – 3 Jan 2027 | 30 Dec | Sprint 3 (Dec 21 – Jan 3) |
 
 Week 3 progress report: 13 December 2026. Final submission: 1 January 2027 (all deliverables ready by 31 December 2026).
 
