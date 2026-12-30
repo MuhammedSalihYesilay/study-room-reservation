@@ -74,4 +74,4 @@ These Sprint 1 items are setup or documentation work. They do not implement a re
 - Sprint 3 rows SR-14 (#54, #56), SR-16 (#22, #38), SR-20 (#45), SR-11 and NFR-2 (#42, #50) were also added in SRR-38 on 25 December 2026. SR-11, SR-16 and SR-20 had been covered by earlier PRs but had no row.
 - SR-11 has no test that repeats the time and cancellation rules with an academic staff member. The evidence is that the rule classes do not receive a role.
 - NFR-2 becomes Verified only if all checks of the test week report UP. The result is recorded after 30 December 2026.
-- NFR-3 (usability test) has no row: a user interface is out of scope (Sprint 2 Review, decision 11), and the final report explains it through the API.
+- NFR-3 has no row because no code or automated test belongs to it. It was tested on 30 December 2026 with five students through the API (no user interface: Sprint 2 Review, decision 11); the result and its limitations are in [`docs/usability-test.md`](../../docs/usability-test.md) (SRR-44, [#62](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/62)).
