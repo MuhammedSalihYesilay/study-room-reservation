@@ -92,12 +92,31 @@ gh api --paginate \
 
 How the runs are counted:
 
-- A **check** is one hour from 08:00 to 23:59 Europe/Istanbul on a test-week day (16 a day, 112 in total). A run belongs to the hour of its `created_at` (UTC + 3 hours).
+- A **check** is one hour from 08:00 to 23:59 Europe/Istanbul on a test-week day (16 a day, 112 in total). NFR-2 covers 08:00–23:00, so its result uses the checks from 08:17 to 22:17 (15 a day, 105 in total); the 23:17 checks are after closing time and are reported separately as additional checks. This split was made on 31 December 2026 in the review of [#63](https://github.com/MuhammedSalihYesilay/study-room-reservation/pull/63), after the test week; no check was left out. A run belongs to the hour of its `created_at` (UTC + 3 hours).
 - Counted runs: `schedule` runs, and `workflow_dispatch` runs started by `github-actions[bot]` (the hourly trigger). Runs started by a person are tests and are not counted.
 - If an hour has two or more counted runs (for example the trigger and a late scheduled run), the hour is counted **once**: UP if all of its counted runs succeeded, otherwise DOWN with every run linked.
 - An hour without a counted run is reported as a **missing** check, not as UP.
 - The job summary of each run shows the tag, the status and the response time.
 - The result (number of checks, UP, DOWN, missing, with the list of failed or missing hours) is recorded as the NFR-2 health check log.
+
+### Result (health check log)
+
+All **105 of 105** hourly checks between 08:00 and 23:00 (08:17–22:17) reported UP: 0 DOWN, 0 missing. NFR-2 is met. The 7 additional checks at 23:17 were also UP, so all 112 checks of the week were UP.
+
+| Day (December 2026) | Checks 08:17–22:17 | UP | DOWN | Missing | Additional check 23:17 | Release checked |
+|---|---|---|---|---|---|---|
+| 24 | 15 | 15 | 0 | 0 | UP | `v0.1.0` until 16:17, `v0.2.0` from 17:17 |
+| 25 | 15 | 15 | 0 | 0 | UP | `v0.2.0` |
+| 26 | 15 | 15 | 0 | 0 | UP | `v0.2.0` |
+| 27 | 15 | 15 | 0 | 0 | UP | `v0.2.0` until 10:17, `v1.0.0` from 11:17 |
+| 28 | 15 | 15 | 0 | 0 | UP | `v1.0.0` |
+| 29 | 15 | 15 | 0 | 0 | UP | `v1.0.0` |
+| 30 | 15 | 15 | 0 | 0 | UP | `v1.0.0` |
+| **Total** | **105** | **105** | **0** | **0** | **7 of 7 UP** | |
+
+- Runs: [Test environment health in GitHub Actions](https://github.com/MuhammedSalihYesilay/study-room-reservation/actions/workflows/test-env-health.yml), counted on 31 December 2026, after the last check, with the command and the rules above.
+- In some hours a late scheduled run started in addition to the hourly trigger. Such an hour is counted once.
+- **Limitation:** every check deploys the latest release to a new GitHub-hosted runner and then asks for its health. The result shows that the release could be deployed and was healthy in every hour, not that one server ran without interruption for a week.
 
 ## Rollback
 

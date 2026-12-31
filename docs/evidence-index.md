@@ -1,6 +1,6 @@
 # Evidence Index
 
-Single index of the project evidence. Final assessment release tag and source revision: *to be filled at release*.
+Single index of the project evidence. Final assessment release: [`v1.0.0`](https://github.com/MuhammedSalihYesilay/study-room-reservation/tree/v1.0.0) (27 December 2026), commit [4c9cb9d](https://github.com/MuhammedSalihYesilay/study-room-reservation/commit/4c9cb9dd4290466eca38bea70430bc7adeef2467).
 
 | Evidence | Location |
 |---|---|
@@ -21,10 +21,14 @@ Single index of the project evidence. Final assessment release tag and source re
 | TDD examples | `docs/tdd-evidence.md`, `docs/tdd/` |
 | Test and coverage reports | GitHub Actions run artifacts |
 | CI configuration and history | `.github/workflows/ci.yml`, GitHub → Actions |
-| Setup / deployment instructions | `docs/setup-guide.md` |
+| Setup / deployment instructions | [`docs/setup-guide.md`](setup-guide.md), [`docs/deployment.md`](deployment.md) |
+| Load test (NFR-1) | [`docs/load-test.md`](load-test.md) |
+| Health check log (NFR-2) | [`docs/deployment.md`](deployment.md#nfr-2-test-week-and-results) |
+| Usability test (NFR-3) | [`docs/usability-test.md`](usability-test.md) |
 | Defect learning | `docs/defect-log.md` |
 | Pairing records | `docs/pairing-log.md` |
 | Daily Scrum records | `docs/daily-scrum/` |
 | Toolchain | `docs/toolchain.md` |
-| AI usage | `docs/ai-usage-log.md` |
-| Contribution records | *to be added* |
+| AI usage | Final report |
+| Final report | Submitted through Microsoft Teams |
+| Contribution records | Final report |
